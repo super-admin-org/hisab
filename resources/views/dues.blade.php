@@ -16,7 +16,7 @@
     <tbody>
     @forelse ($dues as $d)
         @php($due = \SuperAdmin\Admin\Hisab\Billing::due($d))
-        <tr><td>{{ $d->month }}</td><td>{{ $d->code }} {{ $d->name }}</td><td>{{ $d->head }}</td><td class="text-nowrap">{{ $d->due_date }}</td>
+        <tr><td>{{ $d->month }}@if (isset($booked[$d->id]))<br><small><a href="{{ route('hisab.vouchers.show', $booked[$d->id]->journal_entry_id) }}">{{ $booked[$d->id]->voucher_no }}</a></small>@endif</td><td>{{ $d->code }} {{ $d->name }}</td><td>{{ $d->head }}</td><td class="text-nowrap">{{ $d->due_date }}</td>
             <td>{{ __(ucfirst(strtolower($d->status))) }}@if ($d->waive_reason)<br><small>{{ $d->waive_reason }}</small>@endif</td><td class="text-end">{{ $m($d->amount) }}</td><td class="text-end">{{ $d->status === 'CANCELLED' ? '' : $m($due) }}</td>
             <td>@if (in_array($d->status, ['OPEN', 'PARTIAL'], true))
                 <a href="{{ route('hisab.entries.create', ['kind' => 'INCOME', 'head' => $d->template_id, 'party' => $d->party_id, 'amount' => \OpenHisab\Support\Money::out($due), 'month' => $d->month]) }}">{{ __('Receive') }}</a>

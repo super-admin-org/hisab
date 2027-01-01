@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.2.0
+
+### Added
+
+- Report designer: reports of your own from texts, ready reports, sums of ledgers, formulas and signatures, for several periods side by side. One of them can be the statement that the month close publishes.
+- Excel files (XLSX) of every report, with real numbers.
+- PDF files of reports, receipts and sheets. They need `composer require mpdf/mpdf`; without it the PDF button is hidden.
+- Dues can count as income in the month they are for. What is unpaid is then a receivable, and payments, advances, waivers and cancelled dues settle it. Choose it under Settings; the default stays as it was.
+- A QR code on receipts, when `HISAB_PUBLIC` is on.
+
+### Changed
+
+- Run `php artisan migrate` and `php artisan admin:import hisab` again after the update.
+
 ## 1.1.0
 
 ### Added

@@ -1,7 +1,8 @@
-# docs/05 §2, accrual basis: each head's waiver ledger (contra-income) against the party's receivable.
+# docs/05 §2, accrual basis: each head's waiver ledger (contra-income) against the party's receivable. Version 2: the
+# host may name the receivable.
 event: BILL.WAIVER
 voucherType: JV
-version: 1
+version: 2
 effectiveFrom: 2020-01-01
 lines:
   - side: D
@@ -13,7 +14,7 @@ lines:
     narration: "@line.narration"
   - side: C
     forEach: "@event.lines"
-    account: "@party.control"
+    account: "@event.receivable|@party.control"
     amount: "@line.amount"
     party: "@event.party"
     billRef: "@line.demandRef"

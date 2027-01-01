@@ -7,6 +7,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use SuperAdmin\Admin\Hisab\CustomFields;
 use SuperAdmin\Admin\Hisab\Entries;
+use SuperAdmin\Admin\Hisab\Qr;
 use SuperAdmin\Admin\Hisab\Screens;
 
 class EntryController extends Controller
@@ -99,9 +100,10 @@ class EntryController extends Controller
     {
         $receipt = $this->books->find('receipt', $id);
 
-        return Screens::paper(__('Receipt').' '.$receipt->receipt_no, 'receipt', [
+        return Screens::print(__('Receipt').' '.$receipt->receipt_no, 'receipt', [
             'r' => $receipt, 'entry' => self::query($this->books)->where('e.id', $receipt->entry_id)->first(),
-            'check' => config('hisab.public.enabled') ? route('hisab.public.receipt', [$this->books->id(), $receipt->verify_key]) : null,
+            'check' => $check = config('hisab.public.enabled') ? route('hisab.public.receipt', [$this->books->id(), $receipt->verify_key]) : null,
+            'qr' => $check === null ? null : Qr::image($check),
         ]);
     }
 

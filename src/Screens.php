@@ -4,6 +4,7 @@ namespace SuperAdmin\Admin\Hisab;
 
 use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Routing\Router;
+use Illuminate\Support\Str;
 use SuperAdmin\Admin\Admin;
 use SuperAdmin\Admin\Hisab\Http\AccountController;
 use SuperAdmin\Admin\Hisab\Http\ApprovalController;
@@ -13,6 +14,7 @@ use SuperAdmin\Admin\Hisab\Http\CloseController;
 use SuperAdmin\Admin\Hisab\Http\DueController;
 use SuperAdmin\Admin\Hisab\Http\EntryController;
 use SuperAdmin\Admin\Hisab\Http\ImportController;
+use SuperAdmin\Admin\Hisab\Http\LayoutController;
 use SuperAdmin\Admin\Hisab\Http\OverviewController;
 use SuperAdmin\Admin\Hisab\Http\PayrollController;
 use SuperAdmin\Admin\Hisab\Http\PublicController;
@@ -42,6 +44,7 @@ final class Screens
         foreach (Reports::ALL as $name => [$title]) {
             $reports['hisab/reports/'.$name] = [$title, $icons[$name] ?? 'icon-chart-bar'];
         }
+        $reports['hisab/reports/own'] = ['Your own reports', 'icon-file-alt'];
         foreach (Setup::PAGES as $name => $title) {
             $setup['hisab/setup/'.$name] = [$title, 'icon-cog'];
         }
@@ -56,7 +59,7 @@ final class Screens
             'Setup' => ['icon' => 'icon-cog', 'items' => [
                 'hisab/settings' => ['Settings', 'icon-cog'], 'hisab/accounts' => ['Chart of accounts', 'icon-list'], 'hisab/years' => ['Fiscal years', 'icon-calendar'],
                 'hisab/opening' => ['Opening balances', 'icon-flag'], 'hisab/budget' => ['Budget', 'icon-bullseye'], 'hisab/import' => ['Import', 'icon-upload'],
-            ] + $setup],
+            ] + $setup + ['hisab/setup/layouts' => ['Report designer', 'icon-pencil-alt']]],
         ];
     }
 
@@ -135,6 +138,16 @@ final class Screens
                 $router->post('setup/'.$page, [SetupController::class, 'save'])->name('setup.'.$page.'.save');
             }
 
+            $router->get('setup/layouts', [LayoutController::class, 'index'])->name('layouts');
+            $router->post('setup/layouts', [LayoutController::class, 'store'])->name('layouts.store');
+            $router->get('setup/layouts/{id}', [LayoutController::class, 'edit'])->whereNumber('id')->name('layouts.edit');
+            $router->put('setup/layouts/{id}', [LayoutController::class, 'update'])->whereNumber('id')->name('layouts.update');
+            $router->delete('setup/layouts/{id}', [LayoutController::class, 'destroy'])->whereNumber('id')->name('layouts.destroy');
+            $router->post('setup/layouts/{id}/blocks', [LayoutController::class, 'add'])->whereNumber('id')->name('layouts.add');
+            $router->post('setup/layouts/{id}/blocks/{block}', [LayoutController::class, 'block'])->whereNumber('id')->where('block', '[a-z0-9]{8}')->name('layouts.block');
+
+            $router->get('reports/own', [LayoutController::class, 'own'])->name('reports.own');
+            $router->get('reports/own/{id}', [LayoutController::class, 'show'])->whereNumber('id')->name('reports.own.show');
             $router->get('reports/{report}', [ReportController::class, 'show'])
                 ->where('report', implode('|', array_keys(Reports::ALL)))->name('reports');
         });
@@ -156,12 +169,32 @@ final class Screens
             : view('hisab::layout', ['title' => $title, 'body' => $body, 'manual' => Manuals::forScreen($data['manual'] ?? $view, $body)]);
     }
 
-    /** A page to print: the letterhead of the company, the body, and lines for signatures. */
-    public static function paper(string $title, string $view, array $data = [], bool $signatures = true): Renderable
+    /** A page to print, or the same page as a PDF file when the address asks for one. */
+    public static function print(string $title, string $view, array $data = [], array $options = [])
+    {
+        $page = self::paper($title, $view, $data, $options);
+        if (! request()->boolean('pdf') || ! Pdf::available()) {
+            return $page;
+        }
+        $file = (Str::slug($title) ?: 'hisab').'.pdf';
+
+        return response(Pdf::make($page->with('pdf', null)->render(), $title, (bool) ($options['landscape'] ?? false)), 200,
+            ['Content-Type' => 'application/pdf', 'Content-Disposition' => 'attachment; filename="'.$file.'"']);
+    }
+
+    /**
+     * The letterhead of the company, the body, and lines for signatures.
+     *
+     * @param  array{signatures?: bool, letterhead?: bool, heading?: bool, landscape?: bool, public?: bool}  $options
+     */
+    public static function paper(string $title, string $view, array $data = [], array $options = []): \Illuminate\Contracts\View\View
     {
         $books = app(Books::class);
+        $signatures = $options['signatures'] ?? true;
 
         return view('hisab::paper', [
+            'letterhead' => $options['letterhead'] ?? true, 'heading' => $options['heading'] ?? true, 'landscape' => $options['landscape'] ?? false,
+            'pdf' => Pdf::available() && ! ($options['public'] ?? false) ? request()->fullUrlWithQuery(['pdf' => 1]) : null,
             'title' => $title, 'body' => view('hisab::'.$view, $data)->render(), 'company' => $books->company(), 'address' => $books->setting('address'), 'phone' => $books->setting('phone'),
             'logo' => $books->setting('logo'), 'signatures' => $signatures ? array_filter(array_map('trim', explode(',', $books->setting('signatures')))) : [],
         ]);

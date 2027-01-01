@@ -158,12 +158,15 @@ class VoucherController extends Controller
         $entry = $this->table('entry')->where('journal_entry_id', $id)->value('id');
         $run = $entry !== null ? null : $this->table('payroll_run')->where(fn ($q) => $q->where('accrual_entry_id', $id)->orWhere('payment_entry_id', $id))->value('id');
 
-        return $entry !== null ? ['hisab.entries.show', $entry] : ($run !== null ? ['hisab.payroll.show', $run] : null);
+        $due = $entry !== null || $run !== null ? null : $this->table('demand_voucher as v')->join(HisabServiceProvider::db()->name('charge_demand as d'), 'd.id', '=', 'v.demand_id')
+            ->where('v.journal_entry_id', $id)->value('d.party_id');
+
+        return $entry !== null ? ['hisab.entries.show', $entry] : ($run !== null ? ['hisab.payroll.show', $run] : ($due !== null ? ['hisab.dues', ['party' => $due, 'status' => 'ALL']] : null));
     }
 
     private function table(string $name)
     {
-        return HisabServiceProvider::db()->table($name)->where('company_id', $this->company->id());
+        return HisabServiceProvider::db()->table($name)->where((preg_match('/ as (\w+)$/', $name, $m) ? $m[1].'.' : '').'company_id', $this->company->id());
     }
 
     private function query()

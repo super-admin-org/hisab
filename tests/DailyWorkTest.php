@@ -35,6 +35,15 @@ class DailyWorkTest extends TestCase
         $this->actingAs($this->user(1));
     }
 
+    /** A crash leaves no errors in the session, so no request of these tests may end in one. */
+    public function call($method, $uri, $parameters = [], $cookies = [], $files = [], $server = [], $content = null)
+    {
+        $response = parent::call($method, $uri, $parameters, $cookies, $files, $server, $content);
+        $this->assertLessThan(500, $response->getStatusCode(), $method.' '.$uri.': '.(isset($response->exception) ? $response->exception->getMessage().' in '.$response->exception->getFile().':'.$response->exception->getLine() : ''));
+
+        return $response;
+    }
+
     private function idOf(string $code, string $table = 'account'): int
     {
         return (int) $this->t($table)->where('company_id', $this->company)->where('code', $code)->value('id');
@@ -180,7 +189,7 @@ class DailyWorkTest extends TestCase
     private function settings(array $more = []): array
     {
         return $more + ['address' => 'Dhaka', 'phone' => '02', 'signatures' => 'Cashier, Secretary', 'grouping' => 'SOUTH_ASIAN', 'digits' => 'LATN', 'entry_approval' => 'TEMPLATE', 'self_approval' => '1',
-            'backdate_days' => '0', 'duplicate_days' => '3', 'negative_cash' => 'WARN', 'payroll_mode' => 'CASH'];
+            'backdate_days' => '0', 'duplicate_days' => '3', 'negative_cash' => 'WARN', 'payroll_mode' => 'CASH', 'dues_mode' => 'CASH', 'statement_layout' => '0'];
     }
 
     public function test_a_nonprofit_keeps_funds(): void
@@ -239,6 +248,67 @@ class DailyWorkTest extends TestCase
         $this->enter(['template_id' => $income, 'party_id' => $party, 'amount' => '500']);
         $this->assertSame(['PAID', 'CANCELLED'], $status());
         $this->get("/hisab/reports/party?party={$party}")->assertOk();
+    }
+
+    public function test_dues_can_be_income_of_their_own_month(): void
+    {
+        $this->begin();
+        $income = $this->newHead('INCOME', ['bill_month_rule' => 'OPTIONAL']);
+        $ledger = $this->ledger('INCOME')->code;
+        $party = $this->newParty();
+        $head = $this->setUpRow('charge-heads', ['code' => 'RENT', 'name' => 'Shop rent', 'template_id' => $income, 'due_day' => '7', 'is_active' => '1'], 'charge_head');
+        $this->setUpRow('plans', ['head_id' => $head, 'party_id' => $party, 'amount' => '500', 'effective_from' => '2026-07-01'], 'charge_plan');
+        // July is from before the change of the setting: it stays income when it is paid.
+        $this->post('/hisab/dues', ['month' => '2026-07'])->assertSessionHasNoErrors();
+        $this->put('/hisab/settings', $this->settings(['dues_mode' => 'ACCRUE']))->assertSessionHasNoErrors();
+        $this->assertSame('0.00', $this->balance($ledger));
+        foreach (['2026-08', '2026-09', '2026-09'] as $month) {
+            $this->post('/hisab/dues', ['month' => $month])->assertSessionHasNoErrors();
+        }
+        $this->assertSame(['-1000.00', '1000.00'], [$this->balance($ledger), $this->balance('120201')]);
+        $this->assertSame(2, $this->t('demand_voucher')->count());
+
+        // July 500 as income, August 500 and 200 of September off the debt.
+        $entry = $this->enter(['template_id' => $income, 'party_id' => $party, 'amount' => '1200']);
+        $this->assertSame(['-1500.00', '300.00', '1200.00'], [$this->balance($ledger), $this->balance('120201'), $this->balance(self::CASH)]);
+        $september = (int) $this->t('charge_demand')->max('id');
+        $this->get('/hisab/dues?status=ALL')->assertOk()->assertSee('JV/2627/0000');
+
+        $this->post("/hisab/dues/{$september}/waive", ['amount' => '100', 'reason' => 'Poor'])->assertSessionHasNoErrors();
+        $this->assertSame(['-1400.00', '200.00'], [$this->balance($ledger), $this->balance('120201')]);
+
+        // Paid in advance: a debt of ours, until the due of October takes it.
+        $advance = $this->enter(['template_id' => $income, 'party_id' => $party, 'amount' => '800']);
+        $this->assertSame(['-1400.00', '-600.00'], [$this->balance($ledger), $this->balance('120201')]);
+        $this->post('/hisab/dues', ['month' => '2026-10'])->assertSessionHasNoErrors();
+        $this->assertSame('PAID', $this->t('charge_demand')->where('month', '2026-10')->value('status'));
+        $this->assertSame(['-1900.00', '-100.00'], [$this->balance($ledger), $this->balance('120201')]);
+        $this->post('/hisab/dues', ['month' => '2026-11'])->assertSessionHasNoErrors();
+        $november = $this->t('charge_demand')->where('month', '2026-11')->first();
+        $this->assertSame(['PARTIAL', 100.0], [$november->status, (float) $november->paid]);
+
+        // The money bounces: everything it paid is owed again.
+        $this->actingAs($this->user(2))->post("/hisab/approvals/entries/{$advance}/cancel", ['text' => 'Bounced'])->assertSessionHasNoErrors();
+        $this->assertSame(['-2400.00', '1200.00'], [$this->balance($ledger), $this->balance('120201')]);
+        $this->assertSame('OPEN', $this->t('charge_demand')->where('month', '2026-10')->value('status'));
+        $this->post("/hisab/dues/{$november->id}/cancel")->assertSessionHasNoErrors();
+        $this->post("/hisab/dues/{$november->id}/cancel")->assertSessionHasNoErrors();
+        $this->assertSame(['-1900.00', '700.00'], [$this->balance($ledger), $this->balance('120201')]);
+        // What the dues say is open is what the ledger says is owed.
+        $this->get('/hisab/reports/dues?to=2026-12-31')->assertSee('700.00');
+
+        $voucher = $this->t('demand_voucher')->min('journal_entry_id');
+        $this->get("/hisab/vouchers/{$voucher}")->assertOk()->assertSee('Open the page that made this voucher');
+        $this->post("/hisab/vouchers/{$voucher}/reverse", ['date' => '2026-09-10', 'reason' => 'x'])->assertSessionHasErrors();
+        $this->post("/hisab/approvals/entries/{$entry}/cancel", ['text' => 'Bounced'])->assertSessionHasNoErrors();
+        $this->assertSame(['-1400.00', '1400.00', '0.00'], [$this->balance($ledger), $this->balance('120201'), $this->balance(self::CASH)]);
+
+        // A party without a receivable ledger of its type uses the common one.
+        $vendor = $this->setUpRow('parties', ['code' => 'V1', 'name' => 'Vendor', 'party_type' => 'VENDOR', 'is_active' => '1'], 'party');
+        $this->setUpRow('plans', ['head_id' => $head, 'party_id' => $vendor, 'amount' => '70', 'effective_from' => '2026-09-01'], 'charge_plan');
+        $this->post('/hisab/dues', ['month' => '2026-09'])->assertSessionHasNoErrors();
+        $this->assertSame('70.00', $this->balance('120203'));
+        $this->sound();
     }
 
     public function test_payroll_from_draft_to_payment(): void
@@ -478,6 +548,121 @@ class DailyWorkTest extends TestCase
         $this->get('/hisab/reports/audit?from=2020-01-01&to=2100-01-01')->assertSee('entry_template');
     }
 
+    public function test_a_company_designs_its_own_report(): void
+    {
+        $this->begin();
+        $income = $this->newHead('INCOME');
+        $ledger = $this->ledger('INCOME');
+        $this->enter(['template_id' => $income, 'date' => '2026-08-05', 'amount' => '1000']);
+        $this->enter(['template_id' => $income, 'date' => '2026-09-05', 'amount' => '1500']);
+        $this->enter(['kind' => 'EXPENSE', 'template_id' => $this->newHead('EXPENSE'), 'amount' => '400']);
+        $this->post('/hisab/setup/layouts', ['name' => 'Ours <b>', 'from' => 'statement'])->assertSessionHasNoErrors();
+        $id = (int) $this->t('report_layout')->max('id');
+        $at = "/hisab/setup/layouts/{$id}";
+        $blocks = fn () => json_decode($this->t('report_layout')->where('id', $id)->value('blocks'), true);
+        $this->get($at)->assertOk()->assertSee('Save this part');
+        $show = "/hisab/reports/own/{$id}?from=2026-09-01&to=2026-09-30";
+        $this->get($show)->assertOk()->assertSee('September 2026')->assertSee('1,500.00')->assertSee('One Thousand Five Hundred')->assertSee('Ours &lt;b&gt;', false);
+
+        $this->post($at.'/blocks', ['type' => 'figures'])->assertSessionHasNoErrors();
+        $part = $at.'/blocks/'.$blocks()[4]['id'];
+        $lines = [
+            ['label' => 'Income', 'what' => 'MOVE', 'of' => '4'], ['label' => ''], ['label' => 'Spent', 'what' => 'MOVE', 'of' => substr($this->ledger('EXPENSE')->code, 0, 1)],
+            ['label' => 'Left', 'what' => 'FORMULA', 'of' => 'L1 - L2', 'bold' => '1'], ['label' => 'Cash', 'what' => 'CLOSING', 'of' => '1205'], ['label' => 'Received', 'what' => 'RECEIPTS', 'of' => $ledger->code],
+        ];
+        $this->post($part, ['action' => 'save', 'title' => 'Our lines', 'periods' => ['THIS', 'BEFORE', 'LAST_YEAR', 'YEAR'], 'lines' => $lines])->assertSessionHasNoErrors();
+        $this->books($this->company, function () use ($id) {
+            $layouts = app(\SuperAdmin\Admin\Hisab\Layouts::class);
+            $table = collect($layouts->document($layouts->find($id), '2026-09-01', '2026-09-30')['blocks'])->firstWhere('title', 'Our lines')['table'];
+            $this->assertSame([
+                ['Income', '1500.00', '1000.00', '0.00', '2500.00'], ['Spent', '400.00', '0.00', '0.00', '400.00'], ['Left', '1100.00', '1000.00', '0.00', '2100.00'],
+                ['Cash', '2100.00', '1000.00', '0.00', '2100.00'], ['Received', '1500.00', '1000.00', '0.00', '2500.00'],
+            ], array_column($table['rows'], 'cells'));
+            $this->assertSame('2026-08-01 – 2026-08-31', $table['columns'][2]['label']);
+        });
+        // Mistakes are refused and change nothing.
+        foreach ([['what' => 'FORMULA', 'of' => 'L1 + L9'], ['what' => 'FORMULA', 'of' => 'phpinfo()'], ['what' => 'MOVE', 'of' => '9999'], ['what' => 'MOVE', 'of' => '4%'], ['what' => 'MOVE', 'of' => '']] as $wrong) {
+            $this->post($part, ['action' => 'save', 'lines' => [$lines[0], ['label' => 'x'] + $wrong]])->assertSessionHasErrors();
+        }
+        $this->post($at.'/blocks/'.$blocks()[0]['id'], ['action' => 'save', 'text' => '{password}'])->assertSessionHasErrors();
+        $this->assertCount(5, $blocks()[4]['lines']);
+
+        $this->post($at.'/blocks', ['type' => 'report'])->assertSessionHasNoErrors();
+        $report = $at.'/blocks/'.$blocks()[5]['id'];
+        $this->post($report, ['action' => 'save', 'report' => 'ledger'])->assertSessionHasErrors();
+        $this->post($report, ['action' => 'save', 'report' => 'trial-balance', 'title' => 'Balances'])->assertSessionHasNoErrors();
+        $this->post($report, ['action' => 'up'])->assertSessionHasNoErrors();
+        $this->assertSame('report', $blocks()[4]['type']);
+        $this->post($at.'/blocks', ['type' => 'break'])->assertSessionHasNoErrors();
+        $this->post($at.'/blocks/'.$blocks()[0]['id'], ['action' => 'delete'])->assertSessionHasNoErrors();
+        $this->assertCount(6, $blocks());
+        $this->put($at, ['name' => 'Ours', 'landscape' => '1'])->assertSessionHasNoErrors();
+        $this->get($show.'&print=1')->assertOk()->assertSee('Our lines')->assertDontSee('<h1>', false);
+        $this->get($show.'&export=csv')->assertOk()->assertSee('Our lines')->assertSee('1100.00');
+        $this->assertStringContainsString('<v>1100.00</v>', $this->sheet($this->get($show.'&export=xlsx')->assertOk()->getContent()));
+        $this->get('/hisab/reports/own')->assertSee('Ours');
+
+        // The statement that is published.
+        $this->put('/hisab/settings', $this->settings(['statement_layout' => $id + 7]))->assertSessionHasErrors();
+        $this->put('/hisab/settings', $this->settings(['statement_layout' => $id]))->assertSessionHasNoErrors();
+        $this->delete($at)->assertSessionHasErrors();
+        $this->books($this->company, fn (Ledger $l) => $l->lockPeriod($this->company, $this->t('fiscal_year')->value('code'), 2, 'SOFT_LOCK', 'x'));
+        $this->post('/hisab/approvals/close/2026-08/publish')->assertSessionHasNoErrors();
+        $this->get('/hisab/close?month=2026-08')->assertOk()->assertSee("reports/own/{$id}");
+        $code = $this->t('published_statement')->value('code');
+        $this->put('/hisab/settings', $this->settings())->assertSessionHasNoErrors();
+        $this->delete($at)->assertSessionHasNoErrors();
+        $this->get($at)->assertNotFound();
+        $this->get("/hisab/public/{$this->company}/{$code}?pdf=1")->assertOk()->assertSee('Our lines')->assertSee('1,000.00')->assertDontSee('pdf=1');
+    }
+
+    /** The text of the first sheet of an Excel file. */
+    private function sheet(string $file): string
+    {
+        $path = tempnam(sys_get_temp_dir(), 'xlsx');
+        file_put_contents($path, $file);
+        $zip = new \ZipArchive;
+        $this->assertTrue($zip->open($path, \ZipArchive::CHECKCONS));
+        $names = [];
+        for ($i = 0; $i < $zip->numFiles; $i++) {
+            $names[] = $zip->getNameIndex($i);
+            $this->assertNotFalse(simplexml_load_string($zip->getFromIndex($i)), end($names));
+        }
+        $this->assertContains('[Content_Types].xml', $names);
+        $sheet = $zip->getFromName('xl/worksheets/sheet1.xml');
+        $zip->close();
+        unlink($path);
+
+        return $sheet;
+    }
+
+    public function test_excel_pdf_and_qr(): void
+    {
+        $this->begin();
+        $income = $this->newHead('INCOME', ['name' => '=cmd() & "Co" <দোকান>']);
+        $this->enter(['template_id' => $income, 'party_id' => $this->newParty(), 'amount' => '1234567.5', 'narration' => '=1+1']);
+        $sheet = $this->sheet($this->get('/hisab/reports/trial-balance?export=xlsx')->assertOk()->getContent());
+        $this->assertStringContainsString('<v>1234567.50</v>', $sheet);
+        $sheet = $this->sheet($this->get('/hisab/reports/day-book?export=xlsx')->getContent());
+        $this->assertStringContainsString('=1+1</t>', $sheet);
+        $this->assertStringNotContainsString('<f>', $sheet);
+
+        $receipt = $this->t('receipt')->first();
+        $page = $this->get("/hisab/receipts/{$receipt->id}")->assertOk()->assertSee('pdf=1')->getContent();
+        $this->assertSame(1, preg_match('/src="data:image\/svg\+xml;base64,([^"]+)"/', $page, $m));
+        $this->assertNotFalse($svg = simplexml_load_string(base64_decode($m[1])));
+        $this->assertGreaterThan(30, (int) $svg['width']);
+        config(['hisab.public.enabled' => false]);
+        $this->get("/hisab/receipts/{$receipt->id}")->assertOk()->assertDontSee('data:image/svg', false);
+        config(['hisab.public.enabled' => true]);
+
+        $this->assertTrue(\SuperAdmin\Admin\Hisab\Pdf::available());
+        foreach (["receipts/{$receipt->id}", 'reports/trial-balance', 'reports/budget'] as $page) {
+            $pdf = $this->get("/hisab/{$page}?pdf=1")->assertOk()->assertHeader('Content-Type', 'application/pdf')->getContent();
+            $this->assertStringStartsWith('%PDF-', $pdf);
+        }
+    }
+
     public function test_companies_do_not_see_each_others_work(): void
     {
         $this->begin();
@@ -510,7 +695,8 @@ class DailyWorkTest extends TestCase
         $head = $this->books($this->company, fn () => $this->newHead('INCOME'));
         $this->post('/hisab/entries', $this->entry(['template_id' => $head, 'money_account_id' => $this->books($this->company, fn () => $this->idOf(self::CASH))]))->assertSessionHasNoErrors();
         $this->get('/hisab/overview')->assertOk();
-        foreach (['entry', 'entry_template', 'setting', 'receipt'] as $table) {
+        $this->post('/hisab/setup/layouts', ['name' => 'Ours', 'from' => 'empty'])->assertSessionHasNoErrors();
+        foreach (['entry', 'entry_template', 'setting', 'receipt', 'report_layout'] as $table) {
             $this->assertSame(0, $this->books($other, fn () => $this->t($table)->count()), $table);
         }
         $this->assertSame(1, $this->books($this->company, fn () => $this->t('entry')->count()));
@@ -555,7 +741,8 @@ class DailyWorkTest extends TestCase
         foreach (\SuperAdmin\Admin\Hisab\Screens::menu() as $group => $menu) {
             $texts = array_merge($texts, [$group], array_column($menu['items'], 0));
         }
-        $texts = array_merge($texts, array_values(\SuperAdmin\Admin\Hisab\Entries::KINDS), array_values(\SuperAdmin\Admin\Hisab\CustomFields::TYPES), array_values(\SuperAdmin\Admin\Hisab\Imports::KINDS),
+        $texts = array_merge($texts, array_values(\SuperAdmin\Admin\Hisab\Entries::KINDS), array_values(\SuperAdmin\Admin\Hisab\Layouts::BLOCKS), array_values(\SuperAdmin\Admin\Hisab\Layouts::STYLES),
+            array_values(\SuperAdmin\Admin\Hisab\Layouts::FIGURES), array_values(\SuperAdmin\Admin\Hisab\Layouts::PERIODS), array_values(\SuperAdmin\Admin\Hisab\CustomFields::TYPES), array_values(\SuperAdmin\Admin\Hisab\Imports::KINDS),
             ['Submitted', 'Returned', 'Posted', 'Reversed', 'Cancelled', 'Draft', 'Approved', 'Accrued', 'Paid', 'Finished', 'Open', 'Partial', 'Waived', 'Party', 'Cost centre', 'Fund', 'Another user must approve this.',
                 'The month of this date is closed.', 'No fiscal year covers this date.', 'Choose a fund.', 'This fund may not be used for this ledger.', 'Choose a cost centre.', 'Choose a party of the right type.',
                 'A ledger of this entry is switched off.', 'This is reversed already.', 'Opening balances can be entered once, in the first fiscal year.']);

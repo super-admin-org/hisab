@@ -8,7 +8,7 @@
         <tr class="{{ $r['bold'] ? 'bold' : '' }}">
         @foreach ($r['cells'] as $i => $cell)
             @php($num = $table['columns'][$i]['num'] ?? false)
-            <td class="{{ $num ? 'text-end' : '' }}">@if ($url && $i === 1)<a href="{{ $url }}">{{ $cell }}</a>@else{{ $num && $cell !== '' ? \SuperAdmin\Admin\Hisab\Format::money($cell) : $cell }}@endif</td>
+            <td class="{{ $num ? 'text-end' : '' }}{{ $r['bold'] ? ' bold' : '' }}">@if ($url && $i === 1)<a href="{{ $url }}">{{ $cell }}</a>@else{{ $num && $cell !== '' ? \SuperAdmin\Admin\Hisab\Format::money($cell) : $cell }}@endif</td>
         @endforeach
         </tr>
     @endforeach

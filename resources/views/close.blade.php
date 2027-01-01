@@ -36,7 +36,7 @@
 @if (! $open)
     <h3>{{ __('Monthly statement') }}</h3>
     <div class="row" data-manual="close-publish">
-        <a class="btn btn-light" href="{{ route('hisab.reports', ['report' => 'monthly', 'from' => $from, 'to' => $to, 'print' => 1]) }}" target="_blank" rel="noopener">{{ __('Print') }}</a>
+        <a class="btn btn-light" href="{{ $layout ? route('hisab.reports.own.show', [$layout, 'from' => $from, 'to' => $to, 'print' => 1]) : route('hisab.reports', ['report' => 'monthly', 'from' => $from, 'to' => $to, 'print' => 1]) }}" target="_blank" rel="noopener">{{ __('Print') }}</a>
         <form method="post" action="{{ route('hisab.approvals.close', [$month, 'publish']) }}">@csrf<button class="btn btn-light">{{ __('Publish') }}</button></form>
         @if ($published)<form method="post" action="{{ route('hisab.approvals.close', [$month, 'withdraw']) }}">@csrf<button class="btn btn-light">{{ __('Withdraw') }}</button></form>
             <div>{{ __('Version :version is published.', ['version' => $published->version]) }} @if ($link)<a href="{{ $link }}" target="_blank" rel="noopener">{{ $link }}</a>@else{{ __('Public pages are switched off in the configuration.') }}@endif</div>@endif

@@ -34,7 +34,7 @@ class PayrollController extends Controller
         $data = ['run' => $run] + $payroll->sheet($id);
         $title = __('Salaries of :month', ['month' => $run->month]).($run->run_no > 1 ? ' ('.$run->run_no.')' : '');
         if ($request->boolean('print')) {
-            return Screens::paper($title, 'payroll-sheet', $data + ['edit' => false, 'print' => true]);
+            return Screens::print($title, 'payroll-sheet', $data + ['edit' => false, 'print' => true], ['landscape' => count($data['components']) > 4]);
         }
 
         return Screens::page($title, 'payroll-run', $data + [

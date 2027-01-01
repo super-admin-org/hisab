@@ -9,4 +9,5 @@
     <tr><th>{{ __('Amount') }}</th><td colspan="3"><strong>{{ $f::money($r->amount) }}</strong><br>{{ $f::words($r->amount) }}</td></tr>
     @if ($entry->instrument_no)<tr><th>{{ __('Cheque number') }}</th><td colspan="3">{{ $entry->instrument_no }}</td></tr>@endif
 </table>
-@if ($check)<p>{{ __('Check this receipt at') }}<br><small>{{ $check }}</small></p>@endif
+@if ($check)<table class="plain"><tr><td style="width: 110px"><img src="{{ $qr }}" alt="" style="width: 100px; height: 100px"></td>
+    <td>{{ __('Scan the code to check this receipt, or open') }}<br><small>{{ $check }}</small></td></tr></table>@endif

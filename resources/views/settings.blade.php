@@ -1,5 +1,5 @@
 <form method="post" action="{{ route('hisab.settings.update') }}" enctype="multipart/form-data">@csrf @method('put')
-    @foreach ([['data-manual="settings-paper"', __('Receipts and prints'), ['address', 'phone', 'signatures', 'grouping', 'digits']], ['data-manual="settings-rules"', __('Rules for entries'), ['entry_approval', 'self_approval', 'backdate_days', 'duplicate_days', 'negative_cash', 'payroll_mode']]] as [$mark, $heading, $names])
+    @foreach ([['data-manual="settings-paper"', __('Receipts and prints'), ['address', 'phone', 'signatures', 'grouping', 'digits', 'statement_layout']], ['data-manual="settings-rules"', __('Rules for entries'), ['entry_approval', 'self_approval', 'backdate_days', 'duplicate_days', 'negative_cash', 'payroll_mode', 'dues_mode']]] as [$mark, $heading, $names])
         <h3>{{ $heading }}</h3>
         <div class="row" {!! $mark !!}>
         @foreach ($names as $name)

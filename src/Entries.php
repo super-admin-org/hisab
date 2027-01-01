@@ -326,15 +326,22 @@ final class Entries
             $event['instrument'] = ['type' => 'CHEQUE', 'no' => $e->instrument_no];
         }
         $money = $b->code('account', $e->money_account_id);
+        // Money for dues that are in the books already is not income again: it takes them off what the party owes.
+        $share = $e->kind === 'INCOME' ? $this->billing->share($e) : null;
+        $owed = [];
+        foreach ($share['receivables'] ?? [] as $account => $part) {
+            $owed[] = ['account' => (string) $account, 'amount' => Money::db($part), 'narration' => $e->narration];
+        }
+        $rest = Money::of($e->amount)->minus(Books::sum(array_column($owed, 'amount')));
         $event += match ($e->kind) {
             'TRANSFER' => ['event' => 'BANK.CONTRA', 'from' => $money, 'to' => $b->code('account', $e->to_money_account_id), 'amount' => $amount],
             'FUND_TRANSFER' => ['event' => 'FUND.TRANSFER', 'fromFund' => $b->code('fund', $e->fund_id), 'toFund' => $b->code('fund', $e->to_fund_id), 'amount' => $amount],
             default => array_filter([
                 'event' => $e->kind === 'INCOME' ? 'GEN.RECEIPT' : 'GEN.PAYMENT', 'bank' => $money, 'total' => $amount, 'party' => $b->code('party', $e->party_id),
-                'lines' => [array_filter([
-                    'account' => $b->code('account', $template->account_id), 'amount' => $amount, 'fund' => $b->code('fund', $e->fund_id),
+                'lines' => array_merge($owed, $rest->isZero() ? [] : [array_filter([
+                    'account' => $b->code('account', $template->account_id), 'amount' => Money::db($rest), 'fund' => $b->code('fund', $e->fund_id),
                     'costCentre' => $b->code('cost_centre', $e->cost_centre_id), 'narration' => $e->narration,
-                ], fn ($v) => $v !== null)],
+                ], fn ($v) => $v !== null)]),
             ], fn ($v) => $v !== null),
         };
 
@@ -344,7 +351,7 @@ final class Entries
             if ($template->issues_receipt) {
                 $this->receipt($e, $template);
             }
-            $this->billing->settle($id);
+            $this->billing->settle($id, $share);
         }
     }
 

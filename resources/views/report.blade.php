@@ -25,7 +25,9 @@
     @if ($table)
         <div class="col-auto" data-manual="report-take">
             <a class="btn btn-light" href="{{ request()->fullUrlWithQuery(['print' => 1]) }}" target="_blank" rel="noopener">{{ __('Print') }}</a>
-            <a class="btn btn-light" href="{{ request()->fullUrlWithQuery(['export' => 'csv']) }}" download>{{ __('For Excel (CSV)') }}</a>
+            @if (\SuperAdmin\Admin\Hisab\Pdf::available())<a class="btn btn-light" href="{{ request()->fullUrlWithQuery(['pdf' => 1]) }}" download>PDF</a>@endif
+            <a class="btn btn-light" href="{{ request()->fullUrlWithQuery(['export' => 'xlsx']) }}" download>Excel</a>
+            <a class="btn btn-light" href="{{ request()->fullUrlWithQuery(['export' => 'csv']) }}" download>CSV</a>
         </div>
     @endif
 </form>

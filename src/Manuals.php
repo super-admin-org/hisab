@@ -182,8 +182,8 @@ final class Manuals
                         'পরিমাণ, তারিখ ও কে লিখেছেন দেখে নিন।',
                     ],
                     'entry-receipt' => [
-                        'Press the number of the receipt to open and print it.',
-                        'রসিদ খুলে প্রিন্ট করতে এর নম্বর চাপুন।',
+                        'Press the number of the receipt to open and print it. If it has a code, anyone can scan it to check the receipt.',
+                        'রসিদ খুলে প্রিন্ট করতে এর নম্বর চাপুন। কোড থাকলে যে কেউ স্ক্যান করে রসিদটি যাচাই করতে পারেন।',
                     ],
                     'entry-approve' => [
                         'If all is right, press Approve and post.',
@@ -487,12 +487,12 @@ final class Manuals
                 ],
                 'steps' => [
                     'settings-paper' => [
-                        'Write the address and phone for receipts and prints, and the names under the signature lines.',
-                        'রসিদ ও প্রিন্টের জন্য ঠিকানা ও ফোন, আর সইয়ের লাইনের নিচের নামগুলো লিখুন।',
+                        'Write the address and phone for receipts and prints, and the names under the signature lines. A report that you designed can be the statement to publish.',
+                        'রসিদ ও প্রিন্টের জন্য ঠিকানা ও ফোন, আর সইয়ের লাইনের নিচের নামগুলো লিখুন। নিজের সাজানো রিপোর্টকে প্রকাশের বিবরণী হিসেবে বাছতে পারেন।',
                     ],
                     'settings-rules' => [
-                        'Choose which entries need approval, how old an entry may be, and what happens when cash would go below zero.',
-                        'কোন এন্ট্রির অনুমোদন লাগবে, এন্ট্রি কত পুরোনো হতে পারে, আর নগদ শূন্যের নিচে গেলে কী হবে বাছুন।',
+                        'Choose which entries need approval, how old an entry may be, and what happens when cash would go below zero. Dues and salaries can count when they are paid, or in the month they are for.',
+                        'কোন এন্ট্রির অনুমোদন লাগবে, এন্ট্রি কত পুরোনো হতে পারে, আর নগদ শূন্যের নিচে গেলে কী হবে বাছুন। পাওনা ও বেতন পরিশোধের সময় ধরা যায়, অথবা যে মাসের সেই মাসে।',
                     ],
                     'settings-logo' => [
                         'Choose a small picture for the head of the prints.',
@@ -719,6 +719,54 @@ final class Manuals
                     ],
                 ],
             ],
+            'layouts' => [
+                'path' => 'hisab/setup/layouts',
+                'title' => 'Report designer',
+                'intro' => [
+                    'Put together reports of your own, from texts, ready reports and sums of ledgers.',
+                    'লেখা, তৈরি রিপোর্ট ও লেজারের যোগফল দিয়ে নিজের রিপোর্ট সাজান।',
+                ],
+                'steps' => [
+                    'layouts-new' => [
+                        'Give a name, choose what to start with, and press Make a report.',
+                        'নাম দিন, কী দিয়ে শুরু করবেন বাছুন, তারপর [[Make a report]] চাপুন।',
+                    ],
+                    'layouts-list' => [
+                        'Press Change to design a report, or Show to read it.',
+                        'রিপোর্ট সাজাতে [[Change]] আর দেখতে [[Show]] চাপুন।',
+                    ],
+                ],
+            ],
+            'layout-edit' => [
+                'path' => 'hisab/setup/layouts/show',
+                'title' => 'Report designer',
+                'intro' => [
+                    'One report and its parts, in the order in which they are printed.',
+                    'একটি রিপোর্ট ও তার অংশগুলো, যে ক্রমে প্রিন্ট হবে সেই ক্রমে।',
+                ],
+                'steps' => [
+                    'layout-paper' => [
+                        'Change the name, and choose what stands on top of the page. Wide paper suits reports with many columns.',
+                        'নাম বদলান, আর পেজের উপরে কী থাকবে বাছুন। অনেক কলামের রিপোর্টের জন্য চওড়া কাগজ ভালো।',
+                    ],
+                    'layout-show' => [
+                        'Press Show the report to see it with real figures.',
+                        'আসল হিসাবসহ দেখতে [[Show the report]] চাপুন।',
+                    ],
+                    'layout-part' => [
+                        'Fill in a part and press Save this part. Each part is saved on its own, so save one before you go to the next.',
+                        'একটি অংশ পূরণ করে [[Save this part]] চাপুন। প্রতিটি অংশ আলাদা সেভ হয়, তাই পরেরটিতে যাওয়ার আগে সেভ করুন।',
+                    ],
+                    'layout-move' => [
+                        'Press Up or Down to move a part, and Take out to remove it.',
+                        'অংশ সরাতে [[Up]] বা [[Down]], আর বাদ দিতে [[Take out]] চাপুন।',
+                    ],
+                    'layout-add' => [
+                        'To add a part, choose its kind and press Add. It comes at the end.',
+                        'নতুন অংশের জন্য ধরন বেছে [[Add]] চাপুন। এটি শেষে যোগ হয়।',
+                    ],
+                ],
+            ],
             'vouchers' => [
                 'path' => 'hisab/vouchers',
                 'title' => 'Vouchers',
@@ -894,12 +942,48 @@ final class Manuals
                         'কে কখন কী বদলেছেন। এই তালিকা কেউ বদলাতে পারে না।',
                     ],
                     'report-take' => [
-                        'Press Print for a page with your letterhead: the browser can save it as PDF. The CSV file opens in Excel.',
-                        'আপনার নাম-ঠিকানাসহ পেজ পেতে [[Print]] চাপুন: ব্রাউজার থেকে PDF হিসেবে সেভ করা যায়। CSV ফাইল এক্সেলে খোলে।',
+                        'Press Print for a page with your letterhead. Excel and CSV open in a spreadsheet. PDF is there when your developer installed it; else the print window of the browser can save one.',
+                        'আপনার নাম-ঠিকানাসহ পেজ পেতে [[Print]] চাপুন। Excel ও CSV স্প্রেডশিটে খোলে। ডেভেলপার ইনস্টল করে থাকলে PDF বোতামও থাকে; না থাকলে ব্রাউজারের প্রিন্ট উইন্ডো থেকে PDF সেভ করা যায়।',
                     ],
                     'report-receipts-payments' => [
                         'Read the cash and bank money you started with, what came in, what went out, and what is left.',
                         'শুরুতে নগদ ও ব্যাংকে কত ছিল, কত এসেছে, কত গেছে আর কত আছে তা দেখুন।',
+                    ],
+                ],
+            ],
+            'own-reports' => [
+                'path' => 'hisab/reports/own',
+                'title' => 'Your own reports',
+                'intro' => [
+                    'The reports that your company designed.',
+                    'আপনার প্রতিষ্ঠানের নিজের সাজানো রিপোর্ট।',
+                ],
+                'steps' => [
+                    'own-list' => [
+                        'Press a name to open the report.',
+                        'রিপোর্ট খুলতে নাম চাপুন।',
+                    ],
+                ],
+            ],
+            'own-report' => [
+                'path' => 'hisab/reports/own/show',
+                'title' => 'Your own reports',
+                'intro' => [
+                    'A report that your company designed, between two dates.',
+                    'আপনার প্রতিষ্ঠানের সাজানো একটি রিপোর্ট, দুটি তারিখের মধ্যে।',
+                ],
+                'steps' => [
+                    'own-dates' => [
+                        'Choose the first and the last day, then press Show.',
+                        'প্রথম ও শেষ দিন বেছে [[Show]] চাপুন।',
+                    ],
+                    'own-take' => [
+                        'Press Print for paper. Excel and CSV open in a spreadsheet.',
+                        'কাগজের জন্য [[Print]] চাপুন। Excel ও CSV স্প্রেডশিটে খোলে।',
+                    ],
+                    'own-report' => [
+                        'Read the report. To change what it shows, open the Report designer.',
+                        'রিপোর্ট পড়ুন। কী দেখাবে তা বদলাতে [[Report designer]] খুলুন।',
                     ],
                 ],
             ],

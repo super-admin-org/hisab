@@ -11,7 +11,9 @@ Double-entry books for a Laravel application. It works on its own, and as a [sup
 - Chart of accounts, fiscal years with period locks, several companies, funds for nonprofits.
 - Money received, paid and moved, entered without debits and credits: with approval, warnings, attached bills and numbered receipts.
 - Rent, fees and other monthly dues; payroll; budgets; bank reconciliation; month close with a published statement.
-- Fifteen reports, from the trial balance to the change log. Each prints with your letterhead and opens in Excel (CSV).
+- Fifteen reports, from the trial balance to the change log. Each prints with your letterhead and exports Excel, CSV and PDF.
+- A designer for reports of your own, from texts, ready reports and sums of ledgers.
+- Receipts with a QR code that opens a page to check them.
 - Opening balances and lists imported from CSV. English and Bangla.
 - Posting from your own code, by voucher or by business event with an idempotency key.
 
@@ -49,6 +51,14 @@ $ php artisan hisab:company ACME "Acme Ltd" --start=2026-07-01
 | `--single-user` | One person may approve their own vouchers |
 
 If the books live in another database than the default one, set `HISAB_DB_CONNECTION` to its connection name before you migrate.
+
+### PDF files
+
+Reports and receipts print from the browser. To add a PDF button as well, for English and Bangla, install mPDF:
+
+```
+$ composer require mpdf/mpdf
+```
 
 ### With super-admin
 
@@ -93,13 +103,15 @@ You can also leave the screens off and use only the code below.
 2. **Setup > Opening balances**: what you have and owe on the first day.
 3. **Daily work > Entries**: enter money. Another user approves it under **Approvals**.
 
+Dues count as income when they are paid. To count them in the month they are for, and keep what is unpaid as a receivable, change **Dues count as income** under **Setup > Settings**. You can change it at any time: dues that exist already keep their way.
+
 For a company with one person, create it with `--single-user`. For an existing one, change the two approval settings under **Setup > Settings**.
 
 Files that users attach are kept on the disk `HISAB_FILES_DISK`, by default `local`. Use a disk that the web server does not serve.
 
-Published statements and the check of a receipt are pages without sign-in, behind a long random address. They are off until you set `HISAB_PUBLIC=true`.
+Published statements and the check of a receipt are pages without sign-in, behind a long random address. They are off until you set `HISAB_PUBLIC=true`. Receipts then carry a QR code of their address.
 
-## Upgrading from 1.0
+## Upgrading
 
 ```
 $ composer update super-admin-org/hisab
@@ -109,7 +121,9 @@ $ php artisan migrate
 $ php artisan admin:import hisab
 ```
 
-Import again to get the new menu and permissions: it duplicates nothing. Your vouchers and the code that posts them stay as they are. A nonprofit company from 1.0 has no fund yet: add the first one under **Setup > Funds** before you enter money.
+Import again to get the new menu and permissions: it duplicates nothing. Your vouchers and the code that posts them stay as they are.
+
+From 1.0: a nonprofit company from 1.0 has no fund yet: add the first one under **Setup > Funds** before you enter money.
 
 ## Usage in code
 

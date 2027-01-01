@@ -219,13 +219,19 @@ class StandaloneTest extends TestCase
 
         DB::statement("COMMENT ON SCHEMA acc IS 'super-admin-org/hisab'");
         $newer = require __DIR__.'/../database/migrations/2027_01_01_000100_create_hisab_daily_work_tables.php';
+        $newest = require __DIR__.'/../database/migrations/2027_01_02_000100_create_hisab_due_voucher_and_layout_tables.php';
         $newer->up();
+        $newest->up();
+        $newest->down();
+        $this->assertNull(DB::selectOne("SELECT to_regclass('acc.report_layout') AS found")->found);
         $newer->down();
         $this->assertNull(DB::selectOne("SELECT to_regclass('acc.entry') AS found")->found);
         $migration->down();
         $this->assertNull(DB::selectOne("SELECT to_regclass('acc.journal_entry') AS found")->found);
         $migration->up();
         $newer->up();
+        $newest->up();
+        $this->assertNotNull(DB::selectOne("SELECT to_regclass('acc.report_layout') AS found")->found);
         $this->assertNotNull(DB::selectOne("SELECT to_regclass('acc.entry') AS found")->found);
         $this->assertNotNull(DB::selectOne("SELECT to_regclass('acc.journal_entry') AS found")->found);
     }

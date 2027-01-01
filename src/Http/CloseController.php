@@ -14,6 +14,7 @@ class CloseController extends Controller
         $state = $close->state($month);
 
         return Screens::page(__('Month close'), 'close', $state + [
+            'layout' => (int) $this->books->setting('statement_layout'),
             'link' => $state['published'] !== null && config('hisab.public.enabled') ? route('hisab.public.statement', [$this->books->id(), $state['published']->code]) : null,
         ]);
     }

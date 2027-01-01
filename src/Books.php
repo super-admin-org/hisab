@@ -28,7 +28,7 @@ final class Books
         'address' => '', 'phone' => '', 'logo' => '', 'signatures' => 'Prepared by, Approved by',
         'grouping' => null, 'digits' => 'LATN',
         'entry_approval' => 'ALL', 'self_approval' => false, 'backdate_days' => 0, 'duplicate_days' => 3, 'negative_cash' => 'WARN',
-        'payroll_mode' => 'CASH',
+        'payroll_mode' => 'CASH', 'dues_mode' => 'CASH', 'statement_layout' => 0,
     ];
 
     private ?array $settings = null;
@@ -218,8 +218,8 @@ final class Books
      */
     public function post(array $event, string $maker, ?string $approver = null): object
     {
-        $rules = ['GEN.RECEIPT', 'GEN.PAYMENT', 'FUND.TRANSFER', 'PAY.SALARY_CASH', 'PAY.ACCRUE', 'PAY.PAYMENT'];
-        if (in_array($event['event'], $rules, true) && ! $this->table('posting_rule')->where('event_type_code', $event['event'])->exists()) {
+        $version = ['GEN.RECEIPT' => 1, 'GEN.PAYMENT' => 1, 'FUND.TRANSFER' => 1, 'PAY.SALARY_CASH' => 1, 'PAY.ACCRUE' => 1, 'PAY.PAYMENT' => 1, 'BILL.DEMAND' => 2, 'BILL.WAIVER' => 2][$event['event']] ?? null;
+        if ($version !== null && ! $this->table('posting_rule')->where('event_type_code', $event['event'])->where('version', '>=', $version)->exists()) {
             (new RuleLoader($this->db))->loadFolder(HisabServiceProvider::SPEC.'/packs/nonprofit/posting_rules', $this->id(), 'nonprofit');
         }
         try {

@@ -26,6 +26,7 @@ abstract class TestCase extends Base
         'reports/trial-balance' => 'debit is positive', 'reports/ledger' => 'Closing', 'reports/day-book' => 'Narration', 'reports/receipts-payments' => 'Closing cash and bank',
         'reports/monthly' => 'Closing cash and bank', 'reports/heads' => 'Receipts', 'reports/cash-bank' => 'Money in', 'reports/income-expense' => 'Surplus or deficit',
         'reports/position' => 'Surplus not yet closed', 'reports/funds' => 'This company does not keep funds.', 'reports/budget' => 'Budget of the year', 'reports/party' => 'Opening',
+        'setup/layouts' => 'A usual monthly statement', 'reports/own' => 'Nobody has designed a report yet.',
         'reports/dues' => 'Due on', 'reports/receipts' => 'Received from', 'reports/audit' => 'Time (UTC)',
     ];
 

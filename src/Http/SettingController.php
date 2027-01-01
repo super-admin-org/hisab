@@ -5,6 +5,7 @@ namespace SuperAdmin\Admin\Hisab\Http;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use SuperAdmin\Admin\Hisab\Books;
+use SuperAdmin\Admin\Hisab\Layouts;
 use SuperAdmin\Admin\Hisab\Screens;
 
 class SettingController extends Controller
@@ -29,7 +30,7 @@ class SettingController extends Controller
 
         $values = [];
         foreach (self::fields() as $name => [, $type]) {
-            $values[$name] = $type === 'check' ? $request->boolean($name) : ($type === 'number' ? (int) ($data[$name] ?? 0) : (string) ($data[$name] ?? ''));
+            $values[$name] = $type === 'check' ? $request->boolean($name) : ($type === 'number' || $name === 'statement_layout' ? (int) ($data[$name] ?? 0) : (string) ($data[$name] ?? ''));
         }
         if (($logo = $request->file('logo')) !== null) {
             $values['logo'] = 'data:'.($logo->guessExtension() === 'png' ? 'image/png' : 'image/jpeg').';base64,'.base64_encode(file_get_contents($logo->getRealPath()));
@@ -57,6 +58,8 @@ class SettingController extends Controller
             'duplicate_days' => ['Days to look for the same entry', 'number', ['nullable', 'integer', 'between:0,365'], null],
             'negative_cash' => ['When an account would go below zero', 'select', [], $options(['WARN' => 'Warn', 'BLOCK' => 'Refuse', 'ALLOW' => 'Allow'])],
             'payroll_mode' => ['Salaries count as expense', 'select', [], $options(['CASH' => 'When they are paid', 'ACCRUE' => 'In the month they are for'])],
+            'dues_mode' => ['Dues count as income', 'select', [], $options(['CASH' => 'When they are paid', 'ACCRUE' => 'In the month they are for'])],
+            'statement_layout' => ['Statement to publish', 'select', [], collect([0 => __('Monthly statement')])->union(app(Layouts::class)->names())],
         ];
     }
 }

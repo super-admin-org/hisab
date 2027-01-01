@@ -17,7 +17,11 @@ class PublicController extends Controller
         return $this->answer($company, function () use ($code) {
             $s = $this->books->table('published_statement')->where('code', $code)->where('is_current', true)->first() ?? abort(404);
 
-            return Screens::paper(__('Monthly statement'), 'table', ['table' => json_decode($s->snapshot, true), 'about' => $s->month, 'links' => null], false);
+            $made = json_decode($s->snapshot, true);
+
+            return isset($made['blocks'])
+                ? Screens::paper($made['name'], 'document', ['d' => $made], ['signatures' => false, 'public' => true] + $made)
+                : Screens::paper(__('Monthly statement'), 'table', ['table' => $made, 'about' => $s->month, 'links' => null], ['signatures' => false, 'public' => true]);
         });
     }
 
@@ -26,7 +30,7 @@ class PublicController extends Controller
         return $this->answer($company, function () use ($key) {
             $r = $this->books->table('receipt')->where('verify_key', $key)->first() ?? abort(404);
 
-            return Screens::paper(__('Receipt check'), 'receipt-check', ['r' => $r], false);
+            return Screens::paper(__('Receipt check'), 'receipt-check', ['r' => $r], ['signatures' => false, 'public' => true]);
         });
     }
 

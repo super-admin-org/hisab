@@ -178,7 +178,7 @@ final class Reports
     }
 
     /** Put ledgers under their heads, in the order of the heads. A ledger without a head stays as it is. */
-    private function group(array $lines, string $side): array
+    public function group(array $lines, string $side): array
     {
         $db = $this->books->db;
         $heads = $this->books->table('report_head as h')->join($db->name('report_head_account as x'), 'x.head_id', '=', 'h.id')->join($db->name('account as a'), 'a.id', '=', 'x.account_id')
@@ -413,10 +413,18 @@ final class Reports
     /** For Excel: UTF-8 with its mark, and no cell that a spreadsheet would run as a formula. */
     public static function csv(array $table): string
     {
+        return self::csvOf([$table]);
+    }
+
+    /** @param  list<string|array<string, mixed>>  $parts  lines of text and tables, as Spreadsheet takes them */
+    public static function csvOf(array $parts): string
+    {
         $out = fopen('php://temp', 'r+');
         fwrite($out, "\u{FEFF}");
-        foreach ([array_column($table['columns'], 'label'), ...array_column($table['rows'], 'cells')] as $cells) {
-            fputcsv($out, array_map(fn ($c) => preg_match('/^[=+\-@\t\r]/', (string) $c) && ! is_numeric($c) ? "'".$c : $c, $cells), ',', '"', '');
+        foreach ($parts as $part) {
+            foreach (is_string($part) ? [[$part]] : [array_column($part['columns'], 'label'), ...array_column($part['rows'], 'cells')] as $cells) {
+                fputcsv($out, array_map(fn ($c) => preg_match('/^[=+\-@\t\r]/', (string) $c) && ! is_numeric($c) ? "'".$c : $c, $cells), ',', '"', '');
+            }
         }
         rewind($out);
 

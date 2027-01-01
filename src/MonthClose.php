@@ -136,12 +136,20 @@ final class MonthClose
             $code = Str::lower(Str::random(24));
             $this->books->insert('published_statement', [
                 'month' => $month, 'version' => $version, 'code' => $code, 'published_by' => $actor, 'published_at' => $this->books->db->nowUtc(),
-                'snapshot' => json_encode($this->reports->make('monthly', ['from' => $from, 'to' => $to]), JSON_UNESCAPED_UNICODE),
+                'snapshot' => json_encode($this->statement($from, $to), JSON_UNESCAPED_UNICODE),
             ]);
             $this->books->audit('published_statement', $month, 'PUBLISH', null, ['version' => $version], $actor);
 
             return $code;
         });
+    }
+
+    /** The company's own layout when it chose one, else the monthly statement. */
+    private function statement(string $from, string $to): array
+    {
+        $layout = app(Layouts::class)->find((int) $this->books->setting('statement_layout'));
+
+        return $layout === null ? $this->reports->make('monthly', ['from' => $from, 'to' => $to]) : app(Layouts::class)->document($layout, $from, $to);
     }
 
     public function withdraw(string $month, string $actor): void

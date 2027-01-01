@@ -18,7 +18,7 @@ class DueController extends Controller
             ->when($f['month'] ?? null, fn ($q, $v) => $q->where('d.month', $v))->when($f['party'] ?? null, fn ($q, $v) => $q->where('d.party_id', $v))
             ->orderByDesc('d.month')->orderBy('p.code')->orderBy('d.id')->select(['d.*', 'p.code', 'p.name', 'h.name as head', 'h.template_id'])->paginate(100)->withQueryString();
 
-        return Screens::page(__('Dues'), 'dues', ['dues' => $dues, 'status' => $status, 'filter' => $f, 'parties' => $this->books->parties(), 'plans' => $this->books->table('charge_plan')->exists()]);
+        return Screens::page(__('Dues'), 'dues', ['booked' => app(Billing::class)->booked($dues->pluck('id')->all()), 'dues' => $dues, 'status' => $status, 'filter' => $f, 'parties' => $this->books->parties(), 'plans' => $this->books->table('charge_plan')->exists()]);
     }
 
     public function run(Request $request, Billing $billing)

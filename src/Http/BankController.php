@@ -33,7 +33,7 @@ class BankController extends Controller
         $data = ['r' => $r, 'lines' => $lines, 's' => $bank->statement($r, $lines), 'account' => $this->books->find('account', $r->account_id)];
 
         return $request->boolean('print')
-            ? Screens::paper(__('Bank reconciliation'), 'bank-statement', $data)
+            ? Screens::print(__('Bank reconciliation'), 'bank-statement', $data)
             : Screens::page(__('Bank reconciliation'), 'bank-show', $data);
     }
 
