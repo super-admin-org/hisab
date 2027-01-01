@@ -7,8 +7,8 @@ use Illuminate\Support\Facades\Gate;
 use OpenHisab\Ledger;
 use OpenHisab\LedgerException;
 use SuperAdmin\Admin\Hisab\CurrentCompany;
-use SuperAdmin\Admin\Hisab\Http\ReportController;
 use SuperAdmin\Admin\Hisab\Manuals;
+use SuperAdmin\Admin\Hisab\Reports;
 
 class StandaloneTest extends TestCase
 {
@@ -47,7 +47,7 @@ class StandaloneTest extends TestCase
         foreach (self::PAGES as $page => $text) {
             $this->get('/hisab/'.$page)->assertOk()->assertSee($text)->assertSee('<title>', false)->assertSee('How to use this page');
         }
-        $this->get('/hisab/reports/trial-balance?from=1999-01-01&to=1999-12-31')->assertOk()->assertSee('NO_PERIOD');
+        $this->get('/hisab/reports/trial-balance?from=1999-01-01&to=1999-12-31')->assertOk()->assertSee('No fiscal year covers this date.');
     }
 
     public function test_the_manual_is_bilingual_and_shows_only_steps_of_the_page(): void
@@ -61,7 +61,7 @@ class StandaloneTest extends TestCase
 
         // Every step points at a part that some view has, and every text has both languages.
         $views = implode('', array_map('file_get_contents', glob(__DIR__.'/../resources/views/*.blade.php')));
-        $views .= implode('', array_map(fn ($r) => 'data-manual="report-'.$r.'"', array_keys(ReportController::REPORTS)));
+        $views .= implode('', array_map(fn ($r) => 'data-manual="report-'.$r.'"', array_keys(Reports::ALL)));
         foreach (Manuals::all() as $page) {
             $this->assertCount(2, array_filter($page['intro']));
             foreach ($page['steps'] as $target => $texts) {
@@ -218,9 +218,15 @@ class StandaloneTest extends TestCase
         $this->assertNotNull(DB::selectOne("SELECT to_regclass('acc.journal_entry') AS found")->found);
 
         DB::statement("COMMENT ON SCHEMA acc IS 'super-admin-org/hisab'");
+        $newer = require __DIR__.'/../database/migrations/2027_01_01_000100_create_hisab_daily_work_tables.php';
+        $newer->up();
+        $newer->down();
+        $this->assertNull(DB::selectOne("SELECT to_regclass('acc.entry') AS found")->found);
         $migration->down();
         $this->assertNull(DB::selectOne("SELECT to_regclass('acc.journal_entry') AS found")->found);
         $migration->up();
+        $newer->up();
+        $this->assertNotNull(DB::selectOne("SELECT to_regclass('acc.entry') AS found")->found);
         $this->assertNotNull(DB::selectOne("SELECT to_regclass('acc.journal_entry') AS found")->found);
     }
 }

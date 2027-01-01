@@ -31,7 +31,7 @@
                 @if ($a->is_group)<strong>{{ $a->name }}</strong>@else<a href="{{ route('hisab.reports', ['report' => 'ledger', 'account' => $a->code]) }}">{{ $a->name }}</a>@endif
                 @unless ($a->is_active) ({{ __('off') }}) @endunless
             </td>
-            <td class="text-end">{{ number_format((float) $a->balance, 2) }}</td>
+            <td class="text-end">{{ \SuperAdmin\Admin\Hisab\Format::money($a->balance) }}</td>
             <td><details><summary>{{ __('Edit') }}</summary>
                 <form method="post" action="{{ route('hisab.accounts.update', $a->code) }}">
                     @csrf @method('put')

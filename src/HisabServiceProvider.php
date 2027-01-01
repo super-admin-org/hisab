@@ -23,6 +23,8 @@ class HisabServiceProvider extends ServiceProvider
         $this->app->scoped(CurrentCompany::class, fn () => new CurrentCompany(self::db()));
         $this->app->scoped(Chart::class, fn ($app) => new Chart(self::db(), $app->make(CurrentCompany::class)));
 
+        $this->app->scoped(Books::class, fn ($app) => new Books(self::db(), $app->make(CurrentCompany::class), $app->make(Ledger::class)));
+
         // An application may bind its own, for example with another spec folder.
         if (! $this->app->bound(Ledger::class)) {
             $this->app->scoped(Ledger::class, fn () => new EmbeddedLedger(self::db(), self::SPEC));
@@ -36,6 +38,7 @@ class HisabServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->loadViewsFrom(__DIR__.'/../resources/views', 'hisab');
+        $this->loadJsonTranslationsFrom(__DIR__.'/../lang');
 
         if ($this->app->runningInConsole()) {
             $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
@@ -51,6 +54,10 @@ class HisabServiceProvider extends ServiceProvider
                 'prefix' => config('hisab.web.prefix'),
                 'middleware' => config('hisab.web.middleware'),
             ], fn ($router) => Screens::routes($router));
+        }
+
+        if (config('hisab.public.enabled') && ! $this->app->routesAreCached()) {
+            Route::group(['middleware' => config('hisab.public.middleware')], fn ($router) => Screens::publicRoutes($router));
         }
     }
 

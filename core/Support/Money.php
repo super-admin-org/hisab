@@ -30,6 +30,12 @@ final class Money
         return $amount->toScale($minorUnits, self::halfUp());
     }
 
+    /** To ten places, half up. */
+    public static function divide(BigDecimal $amount, BigDecimal|int $by): BigDecimal
+    {
+        return $amount->dividedBy($by, 10, self::halfUp());
+    }
+
     /** An integer or an enum case, named HalfUp instead of HALF_UP by later versions of brick/math. */
     private static function halfUp(): mixed
     {

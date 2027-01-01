@@ -10,6 +10,7 @@ use OpenHisab\Data\VoucherLine;
 use OpenHisab\Ledger;
 use OpenHisab\LedgerException;
 use OpenHisab\Support\Money;
+use SuperAdmin\Admin\Hisab\Books;
 use SuperAdmin\Admin\Hisab\Chart;
 use SuperAdmin\Admin\Hisab\CurrentCompany;
 use SuperAdmin\Admin\Hisab\HisabServiceProvider;
@@ -96,7 +97,7 @@ class VoucherController extends Controller
                 return $id;
             });
         } catch (LedgerException $e) {
-            return back()->withInput()->withErrors($e->getMessage());
+            return back()->withInput()->withErrors(Books::explain($e));
         }
 
         return redirect()->route('hisab.vouchers.show', $id)->with('hisab', __('Voucher submitted for approval.'));
@@ -112,7 +113,7 @@ class VoucherController extends Controller
             ->get(['a.code', 'a.name', 'p.name as party', 'c.name as cost_centre', 'f.name as fund', 'l.debit', 'l.credit', 'l.line_narration']);
 
         return Screens::page($voucher->voucher_no ?? __('Voucher'), 'voucher', [
-            'voucher' => $voucher, 'lines' => $lines,
+            'voucher' => $voucher, 'lines' => $lines, 'source' => $this->source($id),
             'mayApprove' => ! $voucher->requires_approval || $voucher->created_by !== Screens::actor(),
         ]);
     }
@@ -123,6 +124,9 @@ class VoucherController extends Controller
         $actor = Screens::actor();
         if ($action === 'reverse') {
             $request->validate(['date' => ['required', 'date_format:Y-m-d'], 'reason' => ['required', 'string', 'max:300']]);
+            if ($this->source($id) !== null) {
+                return back()->withErrors(__('This voucher was made on another page. Cancel it there, so that both stay the same.'));
+            }
         }
         try {
             $message = HisabServiceProvider::db()->transaction(function () use ($request, &$id, $action, $actor) {
@@ -142,10 +146,19 @@ class VoucherController extends Controller
                 }
             });
         } catch (LedgerException $e) {
-            return back()->withInput()->withErrors($e->getMessage());
+            return back()->withInput()->withErrors(Books::explain($e));
         }
 
         return redirect()->route('hisab.vouchers.show', $id)->with('hisab', $message);
+    }
+
+    /** The page that made this voucher and can undo it: [route, id], or null for a voucher of its own. */
+    private function source(int $id): ?array
+    {
+        $entry = $this->table('entry')->where('journal_entry_id', $id)->value('id');
+        $run = $entry !== null ? null : $this->table('payroll_run')->where(fn ($q) => $q->where('accrual_entry_id', $id)->orWhere('payment_entry_id', $id))->value('id');
+
+        return $entry !== null ? ['hisab.entries.show', $entry] : ($run !== null ? ['hisab.payroll.show', $run] : null);
     }
 
     private function table(string $name)

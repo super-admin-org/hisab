@@ -7,8 +7,10 @@ use Illuminate\Support\Carbon;
 use OpenHisab\Ledger;
 use OpenHisab\Setup\ChartInstaller;
 use OpenHisab\Setup\PackInstaller;
+use SuperAdmin\Admin\Hisab\Books;
 use SuperAdmin\Admin\Hisab\CurrentCompany;
 use SuperAdmin\Admin\Hisab\HisabServiceProvider;
+use SuperAdmin\Admin\Hisab\Setup;
 
 class CompanyCommand extends Command
 {
@@ -89,6 +91,10 @@ class CompanyCommand extends Command
                 $nonprofit ? $packs->install($id, ['nonprofit']) : $chart->installChart($id, $parts);
                 if ($this->option('single-user')) {
                     $db->table('voucher_type')->where('company_id', $id)->update(['requires_approval' => false]);
+                    app(Books::class)->saveSettings(['entry_approval' => 'TEMPLATE', 'self_approval' => true], 'console');
+                }
+                if ($nonprofit) {
+                    app(Setup::class)->createFund('GEN', __('General fund'), 'UNRESTRICTED');
                 }
                 $end = $start->copy()->addYear()->subDay();
                 $code = $start->year === $end->year ? (string) $start->year : $start->year.'-'.$end->format('y');

@@ -17,10 +17,10 @@
     @foreach ($lines as $l)
         <tr><td>{{ $l->code }} {{ $l->name }}</td>
             <td>{{ implode(' · ', array_filter([$l->party, $l->cost_centre, $l->fund, $l->line_narration])) }}</td>
-            <td class="text-end">{{ $l->debit > 0 ? number_format((float) $l->debit, 2) : '' }}</td>
-            <td class="text-end">{{ $l->credit > 0 ? number_format((float) $l->credit, 2) : '' }}</td></tr>
+            <td class="text-end">{{ $l->debit > 0 ? \SuperAdmin\Admin\Hisab\Format::money($l->debit) : '' }}</td>
+            <td class="text-end">{{ $l->credit > 0 ? \SuperAdmin\Admin\Hisab\Format::money($l->credit) : '' }}</td></tr>
     @endforeach
-        <tr><th colspan="2">{{ __('Total') }}</th><th class="text-end">{{ number_format((float) $voucher->total, 2) }}</th><th class="text-end">{{ number_format((float) $voucher->total, 2) }}</th></tr>
+        <tr><th colspan="2">{{ __('Total') }}</th><th class="text-end">{{ \SuperAdmin\Admin\Hisab\Format::money($voucher->total) }}</th><th class="text-end">{{ \SuperAdmin\Admin\Hisab\Format::money($voucher->total) }}</th></tr>
     </tbody>
 </table>
 </div>
@@ -35,6 +35,8 @@
         <form class="col-auto" method="post" action="{{ route('hisab.vouchers.act', [$voucher->id, 'cancel']) }}">@csrf
             <button class="btn btn-light" data-manual="voucher-cancel">{{ __('Cancel voucher') }}</button></form>
     </div>
+@elseif ($source !== null)
+    <p data-manual="voucher-source"><a href="{{ route($source[0], $source[1]) }}">{{ __('Open the page that made this voucher') }}</a></p>
 @elseif ($voucher->status === 'POSTED')
     <form class="row" data-manual="voucher-reverse" method="post" action="{{ route('hisab.vouchers.act', [$voucher->id, 'reverse']) }}">
         @csrf

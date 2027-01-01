@@ -16,9 +16,17 @@ abstract class TestCase extends Base
 
     /** Every screen with text that only it shows. Super-admin's "permission denied" page also answers 200. */
     protected const PAGES = [
+        'overview' => 'Last six months', 'entries' => 'No entries yet.', 'entries/create' => 'What is it for?', 'approvals' => 'Nothing waits here.', 'dues' => 'No dues here.',
+        'payroll' => 'No salary runs yet.', 'bank' => 'No reconciliations yet.', 'close' => 'Count the cash', 'budget' => 'This year has no budget.',
         'vouchers' => 'No vouchers yet.', 'vouchers/create' => 'Submit for approval', 'accounts' => 'Add ledger', 'years' => 'Open year',
-        'reports/trial-balance' => 'debit is positive', 'reports/ledger' => 'Closing', 'reports/day-book' => 'Narration',
-        'reports/receipts-payments' => 'Closing cash and bank',
+        'opening' => 'What is missing on one side', 'import' => 'Columns of the first line', 'settings' => 'Rules for entries',
+        'setup/parties' => 'Nothing here yet.', 'setup/cost-centres' => 'Group', 'setup/money-accounts' => 'Kept by', 'setup/funds' => 'This company does not keep funds.',
+        'setup/heads' => 'Make a head for every', 'setup/report-heads' => 'Ledgers', 'setup/employees' => 'Designation', 'setup/pay-components' => 'Percent of',
+        'setup/charge-heads' => 'Paid with this income head', 'setup/plans' => 'Amount each month', 'setup/custom-fields' => 'Choices, with commas',
+        'reports/trial-balance' => 'debit is positive', 'reports/ledger' => 'Closing', 'reports/day-book' => 'Narration', 'reports/receipts-payments' => 'Closing cash and bank',
+        'reports/monthly' => 'Closing cash and bank', 'reports/heads' => 'Receipts', 'reports/cash-bank' => 'Money in', 'reports/income-expense' => 'Surplus or deficit',
+        'reports/position' => 'Surplus not yet closed', 'reports/funds' => 'This company does not keep funds.', 'reports/budget' => 'Budget of the year', 'reports/party' => 'Opening',
+        'reports/dues' => 'Due on', 'reports/receipts' => 'Received from', 'reports/audit' => 'Time (UTC)',
     ];
 
     protected function getPackageProviders($app)

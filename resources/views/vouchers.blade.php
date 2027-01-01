@@ -19,7 +19,7 @@
             <td><a href="{{ route('hisab.vouchers.show', $v->id) }}">{{ $v->voucher_no ?? __('Not posted') }}</a></td>
             <td>{{ $v->type }}</td><td>{{ $v->narration }}</td>
             <td>{{ __(ucfirst(strtolower($v->status))) }}</td>
-            <td class="text-end">{{ number_format((float) $v->total, 2) }}</td>
+            <td class="text-end">{{ \SuperAdmin\Admin\Hisab\Format::money($v->total) }}</td>
         </tr>
     @empty
         <tr><td colspan="6">{{ __('No vouchers yet.') }}</td></tr>
