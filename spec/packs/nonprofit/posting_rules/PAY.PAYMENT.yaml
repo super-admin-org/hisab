@@ -1,0 +1,13 @@
+# docs/05 §2: accrued payroll paid from a money account.
+event: PAY.PAYMENT
+voucherType: { default: JV, cash: CP, bank: BP }
+version: 1
+effectiveFrom: 2020-01-01
+lines:
+  - side: D
+    account: "@event.payableAccount|@ledger:220601"
+    amount: "net"
+  - side: C
+    account: "@bank"
+    amount: "net"
+    instrument: "@event.instrument"

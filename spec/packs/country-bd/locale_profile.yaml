@@ -1,0 +1,10 @@
+# docs/03 §4.3. The country default (company 0): Latin digits, South Asian grouping, English words.
+# Organisation-type packs and each organisation may change it.
+report_locale: en
+digits: LATN
+grouping: SOUTH_ASIAN
+decimals_shown: 2
+negative_style: BRACKETS
+words_locale: en
+date_format: dd/MM/yyyy
+extra_calendar: NONE

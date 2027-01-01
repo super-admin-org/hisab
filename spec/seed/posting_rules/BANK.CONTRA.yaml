@@ -1,0 +1,16 @@
+# Spec §8.1: transfer between two money accounts. Global default rule (company_id NULL).
+event: BANK.CONTRA
+voucherType: CT
+version: 1
+effectiveFrom: 2019-07-01
+lines:
+  - side: D
+    account: "@event.to"
+    amount: "amount"
+    instrument: "@event.instrument"
+    narration: "@event.narration"
+  - side: C
+    account: "@event.from"
+    amount: "amount"
+    instrument: "@event.instrument"
+    narration: "@event.narration"

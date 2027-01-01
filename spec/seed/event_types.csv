@@ -1,0 +1,36 @@
+code,module,description
+PUR.GRN,PURCHASE,Goods received before the bill
+PUR.BILL,PURCHASE,Supplier bill or certificate
+PUR.ADVANCE,PURCHASE,Advance against a purchase order
+PUR.ADVANCE_ADJUST,PURCHASE,Supplier advance set off against a bill
+PUR.PAYMENT,PURCHASE,Payment to a supplier with deductions
+PUR.DEBIT_NOTE,PURCHASE,Debit note to a supplier
+PUR.DEBIT_NOTE_RECEIPT,PURCHASE,Refund received from a supplier
+PUR.WAIVE_OFF,PURCHASE,Write-off of a supplier debit balance
+CON.CERTIFICATE,CONTRACT,Contractor running-account bill
+CON.ADVANCE,CONTRACT,Mobilisation advance to a contractor
+CON.RETENTION_RELEASE,CONTRACT,Release of retention money
+CON.PROVISION,CONTRACT,Work done but not certified
+EXP.ADVANCE,EXPENSE,Employee or vendor advance
+EXP.BILL,EXPENSE,Expense certificate
+EXP.SETTLE_ADVANCE,EXPENSE,Settlement of an expense advance
+EXP.PROVISION,EXPENSE,Provisional expense
+SAL.RECEIPT,SALES,Booking money or instalment received
+SAL.HANDOVER,SALES,Unit handed over: revenue recognised
+SAL.COST_RELEASE,SALES,Cost of the unit handed over
+SAL.DELAY_INTEREST,SALES,Interest on late instalments
+SAL.INTEREST_WAIVER,SALES,Waiver of delay interest
+SAL.CANCELLATION,SALES,Cancellation of a booking
+SAL.REFUND,SALES,Refund on cancellation
+SAL.AGENT_COMMISSION,SALES,Agent commission certificate
+AST.CAPITALISE,ASSET,Asset capitalised
+AST.DEPRECIATION,ASSET,Depreciation run
+AST.DISPOSAL,ASSET,Asset disposed of
+BANK.CONTRA,BANK,Transfer between cash and bank accounts
+BANK.CHARGES,BANK,Bank charges from a bank advice
+BANK.INTEREST,BANK,Bank interest net of tax
+TAX.DEPOSIT,TAX,Tax deposited to the treasury
+IC.TRANSFER,IC,Inter-company transfer
+GL.ACCRUAL,GL,Accrual with automatic reversal
+GL.TAX_PROVISION,GL,Income tax provision
+GL.YEAR_CLOSE,GL,Year-end closing

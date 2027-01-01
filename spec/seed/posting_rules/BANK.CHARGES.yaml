@@ -1,0 +1,14 @@
+# Spec §8.1: bank charges from a bank advice. Global default rule.
+event: BANK.CHARGES
+voucherType: BP
+version: 1
+effectiveFrom: 2019-07-01
+lines:
+  - side: D
+    account: "@event.expenseAccount|@ledger:520110"
+    amount: "amount"
+    fund: "@event.fund"
+    costCentre: "@event.costCentre"
+  - side: C
+    account: "@bank"
+    amount: "amount"

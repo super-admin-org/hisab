@@ -1,0 +1,21 @@
+# docs/05 §7, payroll.posting = CASH_ON_PAYMENT. Totals per component; zero totals are dropped (docs/01 M5).
+event: PAY.SALARY_CASH
+voucherType: { default: JV, cash: CP, bank: BP }
+version: 1
+effectiveFrom: 2020-01-01
+lines:
+  - side: D
+    forEach: "@event.components"
+    when: "@item.kind == 'EARNING'"
+    account: "@item.expenseAccount"
+    amount: "@item.total"
+    fund: "@event.fund"
+  - side: C
+    forEach: "@event.components"
+    when: "@item.kind == 'DEDUCTION'"
+    account: "@item.liabilityAccount"
+    amount: "@item.total"
+  - side: C
+    account: "@bank"
+    amount: "net"
+    instrument: "@event.instrument"

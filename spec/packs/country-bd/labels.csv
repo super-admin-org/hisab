@@ -1,0 +1,29 @@
+key,en,bn
+month.1,January,জানুয়ারি
+month.2,February,ফেব্রুয়ারি
+month.3,March,মার্চ
+month.4,April,এপ্রিল
+month.5,May,মে
+month.6,June,জুন
+month.7,July,জুলাই
+month.8,August,আগস্ট
+month.9,September,সেপ্টেম্বর
+month.10,October,অক্টোবর
+month.11,November,নভেম্বর
+month.12,December,ডিসেম্বর
+period.month_label,{{ month }} {{ year }},{{ month }}-{{ year }}
+entry.kind.INCOME,Income,আয়
+entry.kind.EXPENSE,Expense,ব্যয়
+entry.kind.TRANSFER,Transfer,স্থানান্তর
+money.cash,Cash,নগদ
+money.bank,Bank,ব্যাংক
+report.net.surplus,Surplus,উদ্বৃত্ত
+report.net.deficit,Deficit,ঘাটতি
+role.org-admin,Organisation admin,প্রতিষ্ঠান প্রশাসক
+role.cashier,Cashier,ক্যাশিয়ার
+role.president,President,সভাপতি
+role.accountant,Accountant,হিসাবরক্ষক
+role.member,Member,সদস্য
+party_type.VENDOR,Vendor,সরবরাহকারী
+party_type.EMPLOYEE,Employee,কর্মচারী
+party_type.CUSTOMER,Customer,গ্রাহক

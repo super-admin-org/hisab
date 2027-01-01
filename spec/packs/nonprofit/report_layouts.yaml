@@ -1,0 +1,261 @@
+# docs/08 §9. One default layout per report. Text values are Liquid, per language ({en, bn}); objects: org, period
+# (from, to, month_label, year), setting; filters: money, words, words_short, digits, pad2, month_label, date.
+# Block types: header, text, page_break, two_column_heads, net, contra_memo, balances, receipts_payments,
+# fund_columns, position, ledger_table, trial_balance, day_book, head_months, signatures.
+
+- report: MONTHLY_STATEMENT
+  code: STANDARD
+  name: { en: Monthly statement, bn: মাসিক আয় ব্যয়ের বিবরণী }
+  definition:
+    paper: A4
+    orientation: portrait
+    title: "{{ org.name }}"
+    subtitle: { en: "Income and expenditure statement, {{ period.month_label }}", bn: "{{ period.month_label }} মাসের আয় ব্যয়ের বিবরণী" }
+    blocks:
+      - type: two_column_heads
+        scheme: MONTHLY
+        hideZeroHeads: true
+        wordsUnderTotals: true
+        left:
+          side: RECEIPT
+          title: { en: Income, bn: আয় }
+          columns: { serial: { en: "No.", bn: ক্রম }, head: { en: Source of income, bn: আয়ের উৎস }, amount: { en: Taka, bn: টাকা } }
+          totalLabel: { en: Total income, bn: মোট আয় }
+        right:
+          side: PAYMENT
+          title: { en: Expenditure, bn: ব্যয় }
+          columns: { serial: { en: "No.", bn: ক্রম }, head: { en: Particulars, bn: বিবরণ }, amount: { en: Taka, bn: টাকা } }
+          totalLabel: { en: Total expenditure, bn: মোট ব্যয় }
+      - { type: net, words: true }
+      - type: contra_memo
+        title: { en: "Bank transactions (not income or expenditure)", bn: "ব্যাংক লেনদেন (আয়-ব্যয়ের অংশ নয়)" }
+        deposit: { en: Deposited to bank, bn: ব্যাংকে জমা }
+        withdrawal: { en: Withdrawn from bank, bn: ব্যাংক হতে উত্তোলন }
+      - type: balances
+        columns: { account: { en: Account, bn: হিসাব }, opening: { en: Start of month, bn: মাসের শুরুতে }, closing: { en: End of month, bn: মাস শেষে } }
+        rows: { CASH: { en: Cash, bn: ক্যাশ }, BANK: { en: Bank, bn: ব্যাংক }, total: { en: Total, bn: মোট } }
+      - { type: signatures, roles: [cashier, org-admin, president] }
+
+- report: RP
+  code: STANDARD
+  name: { en: Receipts and payments account, bn: প্রাপ্তি ও প্রদান হিসাব }
+  definition:
+    paper: A4
+    orientation: portrait
+    title: "{{ org.name }}"
+    subtitle: { en: "Receipts and payments account, {{ period.from | date }} to {{ period.to | date }}", bn: "প্রাপ্তি ও প্রদান হিসাব, {{ period.from | date }} হতে {{ period.to | date }}" }
+    blocks:
+      - type: receipts_payments
+        receipts: { en: Receipts, bn: প্রাপ্তি }
+        payments: { en: Payments, bn: প্রদান }
+        opening: { en: Opening balance, bn: প্রারম্ভিক জের }
+        closing: { en: Closing balance, bn: সমাপনী জের }
+        total: { en: Total, bn: মোট }
+      - { type: signatures, roles: [cashier, org-admin, president] }
+
+- report: IE
+  code: STANDARD
+  name: { en: Income and expenditure account, bn: আয় ও ব্যয় হিসাব }
+  definition:
+    paper: A4
+    orientation: landscape
+    title: "{{ org.name }}"
+    subtitle: { en: "Income and expenditure account, {{ period.from | date }} to {{ period.to | date }}", bn: "আয় ও ব্যয় হিসাব, {{ period.from | date }} হতে {{ period.to | date }}" }
+    blocks:
+      - type: fund_columns
+        income: { en: Total income, bn: মোট আয় }
+        expenditure: { en: Total expenditure, bn: মোট ব্যয় }
+        total: { en: Total, bn: মোট }
+      - { type: signatures, roles: [org-admin, president] }
+
+- report: SOFP
+  code: STANDARD
+  name: { en: Statement of financial position, bn: আর্থিক অবস্থার বিবরণী }
+  definition:
+    paper: A4
+    orientation: portrait
+    title: "{{ org.name }}"
+    subtitle: { en: "Statement of financial position as at {{ period.to | date }}", bn: "{{ period.to | date }} তারিখের আর্থিক অবস্থার বিবরণী" }
+    blocks:
+      - type: position
+        assets: { en: Assets, bn: সম্পদ }
+        cash_and_bank: { en: Cash and bank, bn: ক্যাশ ও ব্যাংক }
+        total_assets: { en: Total assets, bn: মোট সম্পদ }
+        liabilities: { en: Liabilities, bn: দায় }
+        funds: { en: Funds, bn: তহবিল }
+        total_funds: { en: Total funds and liabilities, bn: মোট তহবিল ও দায় }
+      - { type: signatures, roles: [org-admin, president] }
+
+- report: BOOK
+  code: STANDARD
+  name: { en: Cash and bank book, bn: ক্যাশ ও ব্যাংক বই }
+  definition:
+    paper: A4
+    orientation: portrait
+    title: "{{ org.name }}"
+    subtitle: { en: "{{ account.name }}, {{ period.from | date }} to {{ period.to | date }}", bn: "{{ account.name }}, {{ period.from | date }} হতে {{ period.to | date }}" }
+    blocks:
+      - { type: ledger_table }
+
+- report: TB
+  code: STANDARD
+  name: { en: Trial balance, bn: রেওয়ামিল }
+  definition:
+    paper: A4
+    orientation: landscape
+    title: "{{ org.name }}"
+    subtitle: { en: "Trial balance, {{ period.from | date }} to {{ period.to | date }}", bn: "রেওয়ামিল, {{ period.from | date }} হতে {{ period.to | date }}" }
+    blocks:
+      - { type: trial_balance }
+
+- report: DAY_BOOK
+  code: STANDARD
+  name: { en: Day book, bn: জাবেদা }
+  definition:
+    paper: A4
+    orientation: landscape
+    title: "{{ org.name }}"
+    subtitle: { en: "Day book, {{ period.from | date }} to {{ period.to | date }}", bn: "জাবেদা, {{ period.from | date }} হতে {{ period.to | date }}" }
+    blocks:
+      - { type: day_book }
+
+- report: HEADS_BY_MONTH
+  code: STANDARD
+  name: { en: Head-wise summary by month, bn: খাতওয়ারি মাসিক সারসংক্ষেপ }
+  definition:
+    paper: A4
+    orientation: landscape
+    title: "{{ org.name }}"
+    subtitle: { en: "Head-wise summary, {{ period.from | date }} to {{ period.to | date }}", bn: "খাতওয়ারি সারসংক্ষেপ, {{ period.from | date }} হতে {{ period.to | date }}" }
+    blocks:
+      - { type: head_months, scheme: MONTHLY }
+
+# Phase 5 (docs 06, 08 §5 and §6). The payroll sheet's footer is Liquid with run.total and run.designation_summary;
+# summary.count prints a designation held by more than one person, summary.and joins the last item.
+- report: PAYROLL_SHEET
+  code: STANDARD
+  name: { en: Payroll sheet, bn: বেতন ভাতার শীট }
+  definition:
+    paper: A4
+    orientation: landscape
+    title: "{{ org.name }}"
+    subtitle: { en: "Salaries and allowances ({{ period.month_label }})", bn: "বেতন ও ভাতা ({{ period.month_label }})" }
+    summary:
+      count: { en: "{{ count | pad2 }} ({{ count | words_short }}) {{ name }}", bn: "{{ count | pad2 }} ({{ count | words_short }}) জন {{ name }}" }
+      and: { en: and, bn: এবং }
+    blocks:
+      - type: payroll_table
+        columns:
+          serial: { en: "No.", bn: ক্রমিক }
+          name: { en: Name, bn: নাম }
+          designation: { en: Designation, bn: পদবী }
+          gross: { en: Gross, bn: মোট বেতন }
+          deductions: { en: Deductions, bn: কর্তন }
+          total: { en: Total received, bn: মোট প্রাপ্তি }
+          signature: { en: Signature, bn: প্রাপ্তি স্বাক্ষর }
+        totalLabel: { en: "Total Tk =", bn: "মোট টাকা =" }
+      - type: text
+        text: { en: "Total in words = {{ run.total | words }}.", bn: "মোট টাকা কথায় = {{ run.total | words }}।" }
+      - type: text
+        text:
+          en: "Salaries and allowances of the {{ run.designation_summary }} of {{ org.name }} for {{ period.month_label }}, in total {{ run.total | money }} ({{ run.total | words_short }}) taka, are approved."
+          bn: "{{ org.name }} এর {{ run.designation_summary }} এর {{ period.month_label }} মাসের বেতন ভাতা বাবদ মোট {{ run.total | money }} ({{ run.total | words_short }}) টাকা অনুমোদন করা হলো।"
+      - { type: signatures, roles: [cashier, org-admin, president] }
+
+- report: FUND_STATEMENT
+  code: STANDARD
+  name: { en: Fund statement, bn: তহবিল বিবরণী }
+  definition:
+    paper: A4
+    orientation: landscape
+    title: "{{ org.name }}"
+    subtitle: { en: "Statement of changes in funds, {{ period.from | date }} to {{ period.to | date }}", bn: "তহবিল বিবরণী, {{ period.from | date }} হতে {{ period.to | date }}" }
+    blocks:
+      - type: fund_statement
+        columns:
+          fund: { en: Fund, bn: তহবিল }
+          opening: { en: Opening, bn: প্রারম্ভিক }
+          income: { en: Income, bn: আয় }
+          expenditure: { en: Expenditure, bn: ব্যয় }
+          transfers: { en: Transfers in (out), bn: স্থানান্তর }
+          closing: { en: Closing, bn: সমাপনী }
+        totalLabel: { en: Total, bn: মোট }
+      - { type: signatures, roles: [org-admin, president] }
+
+- report: BUDGET_VS_ACTUAL
+  code: STANDARD
+  name: { en: Budget against actual, bn: বাজেট বনাম প্রকৃত }
+  definition:
+    paper: A4
+    orientation: landscape
+    title: "{{ org.name }}"
+    subtitle: { en: "Budget against actual, {{ period.from | date }} to {{ period.to | date }}", bn: "বাজেট বনাম প্রকৃত, {{ period.from | date }} হতে {{ period.to | date }}" }
+    blocks:
+      - type: budget_actual
+        columns:
+          head: { en: Head, bn: খাত }
+          annual: { en: Annual budget, bn: বার্ষিক বাজেট }
+          budget: { en: Budget for the period, bn: সময়ের বাজেট }
+          actual: { en: Actual, bn: প্রকৃত }
+          variance: { en: Variance, bn: পার্থক্য }
+          used: { en: "% of year", bn: "বছরের %" }
+        sides: { INCOME: { en: Income, bn: আয় }, EXPENSE: { en: Expenditure, bn: ব্যয় }, total: { en: Total, bn: মোট } }
+      - { type: signatures, roles: [org-admin, president] }
+
+- report: BANK_RECON
+  code: STANDARD
+  name: { en: Bank reconciliation statement, bn: ব্যাংক সমন্বয় বিবরণী }
+  definition:
+    paper: A4
+    orientation: portrait
+    title: "{{ org.name }}"
+    subtitle: { en: "Bank reconciliation, {{ account.name }}, as at {{ period.to | date }}", bn: "ব্যাংক সমন্বয় বিবরণী, {{ account.name }}, {{ period.to | date }} তারিখে" }
+    blocks:
+      - type: bank_recon
+        labels:
+          bank: { en: Balance as per bank statement, bn: ব্যাংক বিবরণী অনুযায়ী জের }
+          deposits: { en: "Add: deposits not yet credited by the bank", bn: "যোগ: ব্যাংকে এখনো জমা হয়নি এমন জমা" }
+          payments: { en: "Less: cheques issued but not yet presented", bn: "বাদ: প্রদত্ত কিন্তু এখনো উত্তোলিত হয়নি এমন চেক" }
+          adjusted: { en: Adjusted bank balance, bn: সমন্বিত ব্যাংক জের }
+          book: { en: Balance as per cash book, bn: হিসাব বই অনুযায়ী জের }
+          difference: { en: Difference, bn: পার্থক্য }
+      - { type: signatures, roles: [cashier, org-admin] }
+
+- report: DONOR_STATEMENT
+  code: STANDARD
+  name: { en: Donor statement, bn: দাতার বিবরণী }
+  definition:
+    paper: A4
+    orientation: portrait
+    title: "{{ org.name }}"
+    subtitle: { en: "Donations from {{ party.name }}, {{ period.from | date }} to {{ period.to | date }}", bn: "{{ party.name }} এর দান, {{ period.from | date }} হতে {{ period.to | date }}" }
+    blocks:
+      - type: donor_statement
+        columns:
+          date: { en: Date, bn: তারিখ }
+          receipt: { en: Receipt, bn: রসিদ নং }
+          head: { en: Head, bn: খাত }
+          fund: { en: Fund, bn: তহবিল }
+          amount: { en: Taka, bn: টাকা }
+        totalLabel: { en: Total, bn: মোট }
+      - type: text
+        text: { en: "With thanks for your support.", bn: "আপনার সহযোগিতার জন্য আন্তরিক ধন্যবাদ।" }
+      - { type: signatures, roles: [cashier, org-admin] }
+
+- report: DUES
+  code: STANDARD
+  name: { en: Dues by party, bn: বকেয়া তালিকা }
+  definition:
+    paper: A4
+    orientation: portrait
+    title: "{{ org.name }}"
+    subtitle: { en: "Dues as at {{ period.to | date }}", bn: "{{ period.to | date }} তারিখ পর্যন্ত বকেয়া" }
+    blocks:
+      - type: dues
+        columns:
+          party: { en: Name, bn: নাম }
+          months: { en: Months, bn: মাস }
+          details: { en: Details, bn: বিবরণ }
+          due: { en: Due, bn: বকেয়া }
+          advance: { en: Paid in advance, bn: অগ্রিম }
+        totalLabel: { en: Total, bn: মোট }

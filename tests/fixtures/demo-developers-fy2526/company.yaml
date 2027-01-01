@@ -1,0 +1,26 @@
+# Demo Developers Ltd, spec section 9 (draft v0.1). Fictional company.
+company:
+  code: DDL
+  legal_name: Demo Developers Ltd
+  entity_type: PRIVATE_LTD
+  country_code: BD
+  localization: BD
+  base_currency: BDT
+  fy_start_month: 7
+  time_zone: Asia/Dhaka
+  share_face_value: "10.0000"
+fiscal_year:
+  code: 2025-26
+  start_date: 2025-07-01
+# Packs of the chart of accounts to load from seed/coa.csv: C core, BD Bangladesh, RE real estate.
+chart_packs: [C, BD, RE]
+cost_categories:
+  - { code: PROJECT, name: Project }
+  - { code: UNIT, name: Unit }
+  - { code: DEPARTMENT, name: Department }
+cost_centres:
+  - { code: P1, name: Project One, category: PROJECT }
+  - { code: P1-A1, name: Unit A-1, category: UNIT, parent: P1 }
+  - { code: P1-A2, name: Unit A-2, category: UNIT, parent: P1 }
+  - { code: ADMIN, name: Administration, category: DEPARTMENT }
+  - { code: SALES, name: Sales and marketing, category: DEPARTMENT }

@@ -1,0 +1,19 @@
+# docs/05 §2. Accrual basis: the host leaves line.account empty and the party's receivable is credited. Cash
+# basis: line.account is the head's income ledger.
+event: BILL.RECEIPT
+voucherType: { default: JV, cash: CR, bank: BR }
+version: 1
+effectiveFrom: 2020-01-01
+lines:
+  - side: D
+    account: "@bank"
+    amount: "total"
+    instrument: "@event.instrument"
+  - side: C
+    forEach: "@event.lines"
+    account: "@line.account|@party.control"
+    amount: "@line.amount"
+    fund: "@line.fund"
+    party: "@event.party"
+    billRef: "@line.demandRef"
+    narration: "@line.narration"

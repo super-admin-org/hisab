@@ -1,0 +1,19 @@
+code: nonprofit
+kind: SECTOR
+version: "1.1.0"
+name: { en: Nonprofit sector, bn: অলাভজনক প্রতিষ্ঠান }
+# docs/07 §2. Uses the spec core chart, adds fund accounting (P2) and the GEN, FUND, PAY and BILL rules.
+chart_packs: [C]
+fs_lines: fs_lines_np.csv
+event_types: event_types.yaml
+deactivate: ["31"]            # shareholders' equity
+rename:
+  "52": Operating expenditure
+fund_rule_required:
+  classes: [INCOME, EXPENSE]
+  sub_types: [FUND_BALANCE]
+posting_rules: posting_rules
+# Host parts (phase 3).
+settings: settings.yaml
+labels: labels.csv
+report_layouts: report_layouts.yaml

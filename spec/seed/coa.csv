@@ -1,0 +1,171 @@
+code,name,parent_code,kind,class,normal_side,sub_type,is_control,party_type,fs_line_code,cf_code,cost_centre_rule,allow_manual,pack
+1,Assets,,G,ASSET,D,,false,,,,OPTIONAL,true,C
+11,Non-current assets,1,G,ASSET,D,,false,,,,OPTIONAL,true,C
+1101,"Property, plant and equipment, at cost",11,G,ASSET,D,,false,,,,OPTIONAL,true,C
+110101,Land (own use),1101,L,ASSET,D,PPE,false,,BS.NCA.PPE,INV.PPE,OPTIONAL,true,C
+110102,Buildings,1101,L,ASSET,D,PPE,false,,BS.NCA.PPE,INV.PPE,OPTIONAL,true,C
+110103,Plant and machinery,1101,L,ASSET,D,PPE,false,,BS.NCA.PPE,INV.PPE,OPTIONAL,true,C
+110104,Motor vehicles,1101,L,ASSET,D,PPE,false,,BS.NCA.PPE,INV.PPE,OPTIONAL,true,C
+110105,Furniture and fixtures,1101,L,ASSET,D,PPE,false,,BS.NCA.PPE,INV.PPE,OPTIONAL,true,C
+110106,Office equipment and computers,1101,L,ASSET,D,PPE,false,,BS.NCA.PPE,INV.PPE,OPTIONAL,true,C
+1102,Accumulated depreciation,11,G,ASSET,D,,false,,,,OPTIONAL,true,C
+110202,Acc. depreciation: buildings (contra),1102,L,ASSET,C,ACC_DEP,false,,BS.NCA.PPE,NONCASH,OPTIONAL,true,C
+110203,Acc. depreciation: plant and machinery (contra),1102,L,ASSET,C,ACC_DEP,false,,BS.NCA.PPE,NONCASH,OPTIONAL,true,C
+110204,Acc. depreciation: motor vehicles (contra),1102,L,ASSET,C,ACC_DEP,false,,BS.NCA.PPE,NONCASH,OPTIONAL,true,C
+110205,Acc. depreciation: furniture and fixtures (contra),1102,L,ASSET,C,ACC_DEP,false,,BS.NCA.PPE,NONCASH,OPTIONAL,true,C
+110206,Acc. depreciation: office equipment (contra),1102,L,ASSET,C,ACC_DEP,false,,BS.NCA.PPE,NONCASH,OPTIONAL,true,C
+1103,Capital work-in-progress (1103),11,G,ASSET,D,,false,,,,OPTIONAL,true,C
+110301,Capital work-in-progress,1103,L,ASSET,D,CWIP,false,,BS.NCA.CWIP,INV.PPE,OPTIONAL,true,C
+1104,Intangible assets,11,G,ASSET,D,,false,,,,OPTIONAL,true,C
+110401,Software,1104,L,ASSET,D,INTANGIBLE,false,,BS.NCA.INTANG,INV.INTANG,OPTIONAL,true,C
+110402,Acc. amortisation: software (contra),1104,L,ASSET,C,ACC_DEP,false,,BS.NCA.INTANG,NONCASH,OPTIONAL,true,C
+1105,Long-term investments,11,G,ASSET,D,,false,,,,OPTIONAL,true,C
+110501,Fixed deposits over 12 months,1105,L,ASSET,D,INVESTMENT,false,,BS.NCA.INVEST,INV.INVEST,OPTIONAL,true,C
+1106,Right-of-use assets,11,G,ASSET,D,,false,,,,OPTIONAL,true,C
+110601,Right-of-use asset: office premises,1106,L,ASSET,D,ROU,false,,BS.NCA.ROU,NONCASH,OPTIONAL,true,C
+110602,Acc. depreciation: right-of-use (contra),1106,L,ASSET,C,ACC_DEP,false,,BS.NCA.ROU,NONCASH,OPTIONAL,true,C
+1107,Deferred tax (1107),11,G,ASSET,D,,false,,,,OPTIONAL,true,C
+110701,Deferred tax asset,1107,L,ASSET,D,DEFERRED_TAX,false,,BS.NCA.DTA,NONCASH,OPTIONAL,true,C
+12,Current assets,1,G,ASSET,D,,false,,,,OPTIONAL,true,C
+1201,Inventories,12,G,ASSET,D,,false,,,,OPTIONAL,true,C
+120101,Land held for development,1201,L,ASSET,D,INVENTORY,false,,BS.CA.INV,OP.SUPP,OPTIONAL,true,RE
+120102,Construction work-in-progress (cost centre required),1201,L,ASSET,D,WIP,false,,BS.CA.INV,OP.SUPP,REQUIRED,true,RE
+120103,Completed units held for sale,1201,L,ASSET,D,INVENTORY,false,,BS.CA.INV,OP.SUPP,OPTIONAL,true,RE
+120104,Construction materials in store,1201,L,ASSET,D,INVENTORY,false,,BS.CA.INV,OP.SUPP,OPTIONAL,true,RE
+1202,Trade and other receivables,12,G,ASSET,D,,false,,,,OPTIONAL,true,C
+120201,Trade receivables: customers,1202,L,ASSET,D,RECEIVABLE,true,CUSTOMER,BS.CA.TR,OP.CUST,OPTIONAL,false,C
+120202,Allowance for expected credit losses (contra),1202,L,ASSET,C,ALLOWANCE,false,,BS.CA.TR,NONCASH,OPTIONAL,true,C
+120203,Other receivables,1202,L,ASSET,D,RECEIVABLE,false,,BS.CA.TR,OP.OTHER,OPTIONAL,true,C
+1203,"Advances, deposits and prepayments",12,G,ASSET,D,,false,,,,OPTIONAL,true,C
+120301,Advance to suppliers,1203,L,ASSET,D,ADVANCE,true,VENDOR,BS.CA.ADV,OP.SUPP,OPTIONAL,false,C
+120302,Advance to contractors,1203,L,ASSET,D,ADVANCE,true,CONTRACTOR,BS.CA.ADV,OP.SUPP,OPTIONAL,false,RE
+120303,Land advance to land owners,1203,L,ASSET,D,ADVANCE,true,VENDOR,BS.CA.ADV,OP.SUPP,OPTIONAL,false,RE
+120304,Security deposits paid,1203,L,ASSET,D,DEPOSIT,false,,BS.CA.ADV,OP.OTHER,OPTIONAL,true,C
+120305,Prepaid expenses,1203,L,ASSET,D,PREPAID,false,,BS.CA.ADV,OP.OTHER,OPTIONAL,true,C
+120306,Advance income tax (AIT and TDS suffered),1203,L,ASSET,D,CURRENT_TAX,false,,BS.CA.TAX,OP.ITAX,OPTIONAL,true,BD
+120307,VAT current account (creditable input VAT),1203,L,ASSET,D,TAX,false,,BS.CA.ADV,OP.TAXPAID,OPTIONAL,false,BD
+120308,Advance to employees,1203,L,ASSET,D,ADVANCE,true,EMPLOYEE,BS.CA.ADV,OP.EMP,OPTIONAL,false,C
+1204,Inter-company receivables,12,G,ASSET,D,,false,,,,OPTIONAL,true,C
+120401,Inter-company current accounts receivable,1204,L,ASSET,D,IC,true,INTERCOMPANY,BS.CA.IC,OP.OTHER,OPTIONAL,false,C
+1205,Cash and cash equivalents,12,G,ASSET,D,,false,,,,OPTIONAL,true,C
+120501,Cash in hand,1205,L,ASSET,D,CASH,false,,BS.CA.CASH,CASH,OPTIONAL,true,C
+120502,Petty cash,1205,L,ASSET,D,CASH,false,,BS.CA.CASH,CASH,OPTIONAL,true,C
+120511,Bank A: current account,1205,L,ASSET,D,BANK,false,,BS.CA.CASH,CASH,OPTIONAL,true,C
+120512,Bank B: SND account,1205,L,ASSET,D,BANK,false,,BS.CA.CASH,CASH,OPTIONAL,true,C
+120521,Short-term deposits (3 months or less),1205,L,ASSET,D,BANK,false,,BS.CA.CASH,CASH,OPTIONAL,true,C
+2,Liabilities,,G,LIABILITY,C,,false,,,,OPTIONAL,true,C
+21,Non-current liabilities,2,G,LIABILITY,C,,false,,,,OPTIONAL,true,C
+2101,Long-term borrowings,21,G,LIABILITY,C,,false,,,,OPTIONAL,true,C
+210101,Term loan: secured,2101,L,LIABILITY,C,LOAN,false,,BS.NCL.LOAN,FIN.LOAN,OPTIONAL,true,C
+2102,Lease liabilities,21,G,LIABILITY,C,,false,,,,OPTIONAL,true,C
+210201,Lease liability: non-current,2102,L,LIABILITY,C,LEASE,false,,BS.NCL.LEASE,FIN.LEASE,OPTIONAL,true,C
+2103,Deferred tax (2103),21,G,LIABILITY,C,,false,,,,OPTIONAL,true,C
+210301,Deferred tax liability,2103,L,LIABILITY,C,DEFERRED_TAX,false,,BS.NCL.DTL,NONCASH,OPTIONAL,true,C
+2104,Employee benefits,21,G,LIABILITY,C,,false,,,,OPTIONAL,true,C
+210401,Provision for gratuity,2104,L,LIABILITY,C,PROVISION,false,,BS.NCL.EMP,OP.EMP,OPTIONAL,true,BD
+22,Current liabilities,2,G,LIABILITY,C,,false,,,,OPTIONAL,true,C
+2201,Short-term borrowings,22,G,LIABILITY,C,,false,,,,OPTIONAL,true,C
+220101,Bank overdraft,2201,L,LIABILITY,C,LOAN,false,,BS.CL.STB,FIN.LOAN,OPTIONAL,true,C
+220102,Current portion of term loan,2201,L,LIABILITY,C,LOAN,false,,BS.CL.STB,FIN.LOAN,OPTIONAL,true,C
+2203,Trade and other payables,22,G,LIABILITY,C,,false,,,,OPTIONAL,true,C
+220301,Payables to suppliers,2203,L,LIABILITY,C,PAYABLE,true,VENDOR,BS.CL.TP,OP.SUPP,OPTIONAL,false,C
+220302,Payables to contractors,2203,L,LIABILITY,C,PAYABLE,true,CONTRACTOR,BS.CL.TP,OP.SUPP,OPTIONAL,false,RE
+220303,Retention money payable,2203,L,LIABILITY,C,PAYABLE,true,CONTRACTOR,BS.CL.TP,OP.SUPP,OPTIONAL,false,RE
+220304,Commission payable to agents,2203,L,LIABILITY,C,PAYABLE,true,AGENT,BS.CL.TP,OP.OTHER,OPTIONAL,false,RE
+220305,Goods received not invoiced (GRNI),2203,L,LIABILITY,C,GRNI,false,,BS.CL.TP,OP.SUPP,OPTIONAL,true,C
+220306,Payable for capital expenditure,2203,L,LIABILITY,C,PAYABLE,true,VENDOR,BS.CL.TP,INV.PPE,OPTIONAL,false,C
+220307,Land price payable to land owners,2203,L,LIABILITY,C,PAYABLE,true,VENDOR,BS.CL.TP,OP.SUPP,OPTIONAL,false,RE
+2204,Contract liabilities,22,G,LIABILITY,C,,false,,,,OPTIONAL,true,C
+220401,Advance from customers: unit sales,2204,L,LIABILITY,C,CUSTOMER_ADVANCE,true,CUSTOMER,BS.CL.CL,OP.CUST,OPTIONAL,false,RE
+220402,Refund payable on cancellation,2204,L,LIABILITY,C,PAYABLE,true,CUSTOMER,BS.CL.TP,OP.CUST,OPTIONAL,false,RE
+2205,Duties and taxes,22,G,LIABILITY,C,,false,,,,OPTIONAL,true,C
+220501,VAT payable (output VAT),2205,L,LIABILITY,C,TAX,false,,BS.CL.TAXP,OP.TAXPAID,OPTIONAL,false,BD
+220502,VDS payable (VAT deducted at source),2205,L,LIABILITY,C,TAX,false,,BS.CL.TAXP,OP.TAXPAID,OPTIONAL,false,BD
+220503,TDS payable (income tax deducted at source),2205,L,LIABILITY,C,TAX,false,,BS.CL.TAXP,OP.TAXPAID,OPTIONAL,false,BD
+220504,Supplementary duty payable,2205,L,LIABILITY,C,TAX,false,,BS.CL.TAXP,OP.TAXPAID,OPTIONAL,false,BD
+220505,Provision for income tax,2205,L,LIABILITY,C,CURRENT_TAX,false,,BS.CL.CTAX,OP.ITAX,OPTIONAL,true,C
+2206,Accrued expenses and provisions,22,G,LIABILITY,C,,false,,,,OPTIONAL,true,C
+220601,Accrued salaries and allowances,2206,L,LIABILITY,C,ACCRUAL,false,,BS.CL.ACCR,OP.EMP,OPTIONAL,true,C
+220602,Accrued utilities,2206,L,LIABILITY,C,ACCRUAL,false,,BS.CL.ACCR,OP.OTHER,OPTIONAL,true,C
+220603,"Provision for contractor work done, not certified",2206,L,LIABILITY,C,ACCRUAL,false,,BS.CL.ACCR,OP.SUPP,OPTIONAL,true,RE
+220604,Audit fee payable,2206,L,LIABILITY,C,ACCRUAL,false,,BS.CL.ACCR,OP.OTHER,OPTIONAL,true,C
+2207,Other current liabilities,22,G,LIABILITY,C,,false,,,,OPTIONAL,true,C
+220701,WPPF payable,2207,L,LIABILITY,C,WPPF,false,,BS.CL.WPPF,OP.EMP,OPTIONAL,true,BD
+220702,Inter-company current accounts payable,2207,L,LIABILITY,C,IC,true,INTERCOMPANY,BS.CL.IC,OP.OTHER,OPTIONAL,false,C
+220703,Dividend payable,2207,L,LIABILITY,C,DIVIDEND,false,,BS.CL.TP,FIN.DIV,OPTIONAL,true,C
+220704,Security deposits received,2207,L,LIABILITY,C,DEPOSIT,false,,BS.CL.TP,OP.OTHER,OPTIONAL,true,C
+3,Equity,,G,EQUITY,C,,false,,,,OPTIONAL,true,C
+31,Shareholders' equity,3,G,EQUITY,C,,false,,,,OPTIONAL,true,C
+3101,Share capital,31,G,EQUITY,C,,false,,,,OPTIONAL,true,C
+310101,Ordinary share capital,3101,L,EQUITY,C,SHARE_CAPITAL,false,,BS.EQ.SC,FIN.EQUITY,OPTIONAL,true,C
+3102,Share premium (3102),31,G,EQUITY,C,,false,,,,OPTIONAL,true,C
+310201,Share premium,3102,L,EQUITY,C,SHARE_PREMIUM,false,,BS.EQ.SP,FIN.EQUITY,OPTIONAL,true,C
+3103,Reserves,31,G,EQUITY,C,,false,,,,OPTIONAL,true,C
+310301,Revaluation reserve,3103,L,EQUITY,C,RESERVE,false,,BS.EQ.RES,NONCASH,OPTIONAL,true,C
+3104,Retained earnings (3104),31,G,EQUITY,C,,false,,,,OPTIONAL,true,C
+310401,Retained earnings,3104,L,EQUITY,C,RETAINED_EARNINGS,false,,BS.EQ.RE,NONCASH,OPTIONAL,true,C
+3105,Owners' capital (proprietorship and partnership template),31,G,EQUITY,C,,false,,,,OPTIONAL,true,C
+310501,Capital account,3105,L,EQUITY,C,OWNER_CAPITAL,false,,BS.EQ.SC,FIN.EQUITY,OPTIONAL,true,C
+310502,Drawings (contra),3105,L,EQUITY,D,DRAWINGS,false,,BS.EQ.SC,FIN.EQUITY,OPTIONAL,true,C
+4,Income,,G,INCOME,C,,false,,,,OPTIONAL,true,C
+41,Revenue,4,G,INCOME,C,,false,,,,OPTIONAL,true,C
+4101,Revenue from contracts with customers,41,G,INCOME,C,,false,,,,OPTIONAL,true,C
+410101,Sale of apartments and commercial space,4101,L,INCOME,C,REVENUE,false,,PL.REV,OP.CUST,OPTIONAL,true,RE
+410102,Sale of land and plots,4101,L,INCOME,C,REVENUE,false,,PL.REV,OP.CUST,OPTIONAL,true,RE
+410103,Rental income,4101,L,INCOME,C,REVENUE,false,,PL.REV,OP.CUST,OPTIONAL,true,C
+410104,Service and maintenance charges,4101,L,INCOME,C,REVENUE,false,,PL.REV,OP.CUST,OPTIONAL,true,C
+410105,Sales discounts and returns (contra),4101,L,INCOME,D,REVENUE,false,,PL.REV,OP.CUST,OPTIONAL,true,C
+42,Other income (42),4,G,INCOME,C,,false,,,,OPTIONAL,true,C
+4201,Other income (4201),42,G,INCOME,C,,false,,,,OPTIONAL,true,C
+420101,Interest income: bank,4201,L,INCOME,C,OTHER_INCOME,false,,PL.OI,OP.INT,OPTIONAL,true,C
+420102,Delay payment interest from customers,4201,L,INCOME,C,OTHER_INCOME,false,,PL.OI,OP.CUST,OPTIONAL,true,RE
+420103,Cancellation and forfeiture income,4201,L,INCOME,C,OTHER_INCOME,false,,PL.OI,OP.CUST,OPTIONAL,true,RE
+420104,Gain on disposal of PPE,4201,L,INCOME,C,OTHER_INCOME,false,,PL.OI,NONCASH,OPTIONAL,true,C
+420105,Foreign exchange gain,4201,L,INCOME,C,FX_GAIN_LOSS,false,,PL.OI,NONCASH,OPTIONAL,true,C
+420106,Miscellaneous income,4201,L,INCOME,C,OTHER_INCOME,false,,PL.OI,OP.OTHER,OPTIONAL,true,C
+5,Expenses,,G,EXPENSE,D,,false,,,,OPTIONAL,true,C
+51,Cost of sales (51),5,G,EXPENSE,D,,false,,,,OPTIONAL,true,C
+5101,Cost of sales (5101),51,G,EXPENSE,D,,false,,,,OPTIONAL,true,C
+510101,Cost of units sold,5101,L,EXPENSE,D,COST_OF_SALES,false,,PL.COS,NONCASH,OPTIONAL,true,RE
+510102,Cost of land sold,5101,L,EXPENSE,D,COST_OF_SALES,false,,PL.COS,NONCASH,OPTIONAL,true,RE
+52,Administrative expenses (52),5,G,EXPENSE,D,,false,,,,OPTIONAL,true,C
+5201,Administrative expenses (5201),52,G,EXPENSE,D,,false,,,,OPTIONAL,true,C
+520101,Salaries and allowances,5201,L,EXPENSE,D,EXPENSE,false,,PL.ADM,OP.EMP,OPTIONAL,true,C
+520102,Office and utilities,5201,L,EXPENSE,D,EXPENSE,false,,PL.ADM,OP.OTHER,OPTIONAL,true,C
+520103,"Rent, rates and taxes",5201,L,EXPENSE,D,EXPENSE,false,,PL.ADM,OP.OTHER,OPTIONAL,true,C
+520104,Repairs and maintenance,5201,L,EXPENSE,D,EXPENSE,false,,PL.ADM,OP.OTHER,OPTIONAL,true,C
+520105,Printing and stationery,5201,L,EXPENSE,D,EXPENSE,false,,PL.ADM,OP.OTHER,OPTIONAL,true,C
+520106,Travelling and conveyance,5201,L,EXPENSE,D,EXPENSE,false,,PL.ADM,OP.OTHER,OPTIONAL,true,C
+520107,Audit fee,5201,L,EXPENSE,D,EXPENSE,false,,PL.ADM,OP.OTHER,OPTIONAL,true,C
+520108,Legal and professional fees,5201,L,EXPENSE,D,EXPENSE,false,,PL.ADM,OP.OTHER,OPTIONAL,true,C
+520109,Depreciation and amortisation,5201,L,EXPENSE,D,DEPRECIATION,false,,PL.ADM,NONCASH,OPTIONAL,true,C
+520110,Bank charges,5201,L,EXPENSE,D,EXPENSE,false,,PL.ADM,OP.OTHER,OPTIONAL,true,C
+520111,Licence and renewal fees,5201,L,EXPENSE,D,EXPENSE,false,,PL.ADM,OP.OTHER,OPTIONAL,true,C
+520112,Insurance,5201,L,EXPENSE,D,EXPENSE,false,,PL.ADM,OP.OTHER,OPTIONAL,true,C
+53,Selling and distribution expenses (53),5,G,EXPENSE,D,,false,,,,OPTIONAL,true,C
+5301,Selling and distribution expenses (5301),53,G,EXPENSE,D,,false,,,,OPTIONAL,true,C
+530101,Advertisement and promotion,5301,L,EXPENSE,D,EXPENSE,false,,PL.SELL,OP.OTHER,OPTIONAL,true,C
+530102,Sales commission and brokerage,5301,L,EXPENSE,D,EXPENSE,false,,PL.SELL,OP.OTHER,OPTIONAL,true,RE
+530103,Sales incentive to staff,5301,L,EXPENSE,D,EXPENSE,false,,PL.SELL,OP.EMP,OPTIONAL,true,C
+54,Finance costs (54),5,G,EXPENSE,D,,false,,,,OPTIONAL,true,C
+5401,Finance costs (5401),54,G,EXPENSE,D,,false,,,,OPTIONAL,true,C
+540101,Interest on borrowings,5401,L,EXPENSE,D,EXPENSE,false,,PL.FIN,FIN.INT,OPTIONAL,true,C
+540102,Interest on lease liabilities,5401,L,EXPENSE,D,EXPENSE,false,,PL.FIN,FIN.INT,OPTIONAL,true,C
+55,Other expenses (55),5,G,EXPENSE,D,,false,,,,OPTIONAL,true,C
+5501,Other expenses (5501),55,G,EXPENSE,D,,false,,,,OPTIONAL,true,C
+550101,Loss on disposal of PPE,5501,L,EXPENSE,D,EXPENSE,false,,PL.OEXP,NONCASH,OPTIONAL,true,C
+550102,Foreign exchange loss,5501,L,EXPENSE,D,FX_GAIN_LOSS,false,,PL.OEXP,NONCASH,OPTIONAL,true,C
+550103,Impairment and expected credit losses,5501,L,EXPENSE,D,EXPENSE,false,,PL.OEXP,NONCASH,OPTIONAL,true,C
+550104,Rounding off,5501,L,EXPENSE,D,ROUNDING,false,,PL.OEXP,OP.OTHER,OPTIONAL,true,C
+56,Contribution to WPPF (56),5,G,EXPENSE,D,,false,,,,OPTIONAL,true,BD
+5601,Contribution to WPPF (5601),56,G,EXPENSE,D,,false,,,,OPTIONAL,true,BD
+560101,Contribution to WPPF,5601,L,EXPENSE,D,EXPENSE,false,,PL.WPPF,NONCASH,OPTIONAL,true,BD
+57,Income tax expense (57),5,G,EXPENSE,D,,false,,,,OPTIONAL,true,C
+5701,Income tax expense (5701),57,G,EXPENSE,D,,false,,,,OPTIONAL,true,C
+570101,Current tax,5701,L,EXPENSE,D,TAX_EXPENSE,false,,PL.TAX.CUR,NONCASH,OPTIONAL,true,C
+570102,Deferred tax,5701,L,EXPENSE,D,TAX_EXPENSE,false,,PL.TAX.DEF,NONCASH,OPTIONAL,true,C
+9,System accounts (9),,G,LIABILITY,C,,false,,,,OPTIONAL,true,C
+99,System accounts (99),9,G,LIABILITY,C,,false,,,,OPTIONAL,true,C
+9901,System accounts (9901),99,G,LIABILITY,C,,false,,,,OPTIONAL,true,C
+990101,Suspense (must be zero at year-end),9901,L,LIABILITY,C,SUSPENSE,false,,BS.CL.TP,OP.OTHER,OPTIONAL,true,C
+990102,Opening balance difference (must be zero),9901,L,LIABILITY,C,SUSPENSE,false,,BS.CL.TP,NONCASH,OPTIONAL,true,C

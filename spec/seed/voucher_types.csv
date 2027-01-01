@@ -1,0 +1,16 @@
+code,name,nature,requires_approval,number_format
+OP,Opening balances,OPENING,true,{code}/{fy}/{seq:5}
+JV,Journal,JOURNAL,true,{code}/{fy}/{seq:5}
+BP,Bank payment,PAYMENT,true,{code}/{fy}/{seq:5}
+BR,Bank receipt,RECEIPT,true,{code}/{fy}/{seq:5}
+CP,Cash payment,PAYMENT,true,{code}/{fy}/{seq:5}
+CR,Cash receipt,RECEIPT,true,{code}/{fy}/{seq:5}
+CT,Contra (cash and bank transfers),CONTRA,true,{code}/{fy}/{seq:5}
+PB,Purchase bill or certificate,PURCHASE,true,{code}/{fy}/{seq:5}
+SI,Sales invoice,SALES,true,{code}/{fy}/{seq:5}
+DN,Debit note,DEBIT_NOTE,true,{code}/{fy}/{seq:5}
+CN,Credit note,CREDIT_NOTE,true,{code}/{fy}/{seq:5}
+DP,Depreciation,DEPRECIATION,true,{code}/{fy}/{seq:5}
+RV,Reversal,REVERSAL,true,{code}/{fy}/{seq:5}
+IC,Inter-company,JOURNAL,true,{code}/{fy}/{seq:5}
+CL,Year-end closing,CLOSING,true,{code}/{fy}/{seq:5}

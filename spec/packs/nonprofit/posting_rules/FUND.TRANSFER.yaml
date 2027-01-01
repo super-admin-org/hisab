@@ -1,0 +1,14 @@
+# docs/05 §7. Moves an amount between the balance ledgers of two funds.
+event: FUND.TRANSFER
+voucherType: JV
+version: 1
+effectiveFrom: 2020-01-01
+lines:
+  - side: D
+    account: "@fund(@event.fromFund).balanceAccount"
+    fund: "@event.fromFund"
+    amount: "amount"
+  - side: C
+    account: "@fund(@event.toFund).balanceAccount"
+    fund: "@event.toFund"
+    amount: "amount"

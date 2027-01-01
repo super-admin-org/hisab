@@ -1,0 +1,10 @@
+# Event types of the nonprofit pack (docs/05 §2). Global reference data.
+- { code: GEN.RECEIPT,     module: GEN,  description: Income received into a cash or bank account }
+- { code: GEN.PAYMENT,     module: GEN,  description: Expense paid from a cash or bank account }
+- { code: FUND.TRANSFER,   module: FUND, description: Transfer between funds }
+- { code: PAY.SALARY_CASH, module: PAY,  description: Payroll paid in cash or by bank (cash basis) }
+- { code: PAY.ACCRUE,      module: PAY,  description: Payroll accrued (accrual basis) }
+- { code: PAY.PAYMENT,     module: PAY,  description: Accrued payroll paid }
+- { code: BILL.DEMAND,     module: BILL, description: Billing demand raised (accrual basis) }
+- { code: BILL.RECEIPT,    module: BILL, description: Billing collection received }
+- { code: BILL.WAIVER,     module: BILL, description: Billing demand waived (accrual basis) }

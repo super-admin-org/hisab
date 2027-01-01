@@ -1,0 +1,5 @@
+# docs/03 §5. Values for every nonprofit organisation; the organisation-type pack may change them.
+accounting.basis: CASH
+accounting.fund_accounting: true
+accounting.default_fund: GEN
+entry.post_mode: DIRECT

@@ -1,0 +1,19 @@
+# docs/05 §7. One credit line per entry line (P4), fund per line (P2), voucher type by money account (P3).
+event: GEN.RECEIPT
+voucherType: { default: JV, cash: CR, bank: BR }
+version: 1
+effectiveFrom: 2020-01-01
+lines:
+  - side: D
+    account: "@bank"
+    amount: "total"
+    instrument: "@event.instrument"
+  - side: C
+    forEach: "@event.lines"
+    account: "@line.account"
+    amount: "@line.amount"
+    fund: "@line.fund"
+    party: "@event.party"
+    costCentre: "@line.costCentre"
+    billRef: "@line.billRef"
+    narration: "@line.narration"

@@ -1,0 +1,7 @@
+# Parties of the Demo Developers fixture, spec section 6.4 test data.
+- { code: S1, name: Supplier One Ltd, party_type: VENDOR, withholding_profile: SUPPLIER_GOODS }
+- { code: S2, name: Cement and Rod Traders, party_type: VENDOR, withholding_profile: SUPPLIER_GOODS }
+- { code: C1, name: Civil Works Contractor Ltd, party_type: CONTRACTOR, withholding_profile: CONTRACTOR }
+- { code: K1, name: Customer K1, party_type: CUSTOMER }
+- { code: K2, name: Customer K2, party_type: CUSTOMER }
+- { code: AG1, name: Agent One, party_type: AGENT }

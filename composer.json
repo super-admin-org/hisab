@@ -1,0 +1,59 @@
+{
+    "name": "super-admin-org/hisab",
+    "description": "Double-entry accounting for Laravel. Works on its own, or as a super-admin extension.",
+    "type": "library",
+    "keywords": ["super-admin", "accounting", "ledger", "double-entry", "laravel", "bookkeeping"],
+    "homepage": "https://super-admin.org/laravel/extension-hisab/",
+    "support": {
+        "docs": "https://super-admin.org/laravel/extension-hisab/",
+        "issues": "https://github.com/super-admin-org/hisab/issues",
+        "source": "https://github.com/super-admin-org/hisab"
+    },
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "super-admin",
+            "email": "infog@super-admin.org"
+        }
+    ],
+    "require": {
+        "php": "^8.0",
+        "brick/math": "^0.9.3|^0.10.2|^0.11|^0.12|^0.13|^0.14|^0.15|^0.16|^0.17|^0.18|^0.19|^0.20|^1.0",
+        "laravel/framework": "^8.83|^9.0|^10.0|^11.0|^12.0|^13.0",
+        "symfony/yaml": "^5.4|^6.0|^7.0|^8.0"
+    },
+    "require-dev": {
+        "orchestra/testbench": "^6.48|^7.0|^8.0|^9.0|^10.0|^11.0",
+        "phpunit/phpunit": "^9.6|^10.5|^11.5|^12.0"
+    },
+    "suggest": {
+        "super-admin-org/super-admin": "Shows the accounting screens inside the admin panel (^2.0)."
+    },
+    "conflict": {
+        "super-admin-org/super-admin": "<2.0"
+    },
+    "replace": {
+        "openhisab/openhisab": "self.version"
+    },
+    "autoload": {
+        "psr-4": {
+            "OpenHisab\\": "core/",
+            "SuperAdmin\\Admin\\Hisab\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "SuperAdmin\\Admin\\Hisab\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit"
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "SuperAdmin\\Admin\\Hisab\\HisabServiceProvider"
+            ]
+        }
+    }
+}

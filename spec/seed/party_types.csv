@@ -1,0 +1,7 @@
+code,name,control_account,advance_account
+VENDOR,Vendors and suppliers,220301,120301
+CONTRACTOR,Contractors,220302,120302
+CUSTOMER,Customers,220401,
+AGENT,Agents and brokers,220304,
+EMPLOYEE,Employees,,120308
+INTERCOMPANY,Group companies,120401,

@@ -1,0 +1,45 @@
+code,statement,parent_code,name,sort_order,sign
+BS.NCA,BS,,Non-current assets,10,1
+BS.NCA.PPE,BS,BS.NCA,"Property, plant and equipment",20,1
+BS.NCA.CWIP,BS,BS.NCA,Capital work-in-progress,30,1
+BS.NCA.INTANG,BS,BS.NCA,Intangible assets,40,1
+BS.NCA.ROU,BS,BS.NCA,Right-of-use assets,50,1
+BS.NCA.INVEST,BS,BS.NCA,Long-term investments,60,1
+BS.NCA.DTA,BS,BS.NCA,Deferred tax assets,70,1
+BS.CA,BS,,Current assets,80,1
+BS.CA.INV,BS,BS.CA,Inventories,90,1
+BS.CA.TR,BS,BS.CA,Trade and other receivables,100,1
+BS.CA.ADV,BS,BS.CA,"Advances, deposits and prepayments",110,1
+BS.CA.TAX,BS,BS.CA,Advance income tax,120,1
+BS.CA.IC,BS,BS.CA,Inter-company receivables,130,1
+BS.CA.CASH,BS,BS.CA,Cash and cash equivalents,140,1
+BS.EQ,BS,,Equity,150,-1
+BS.EQ.SC,BS,BS.EQ,Share capital,160,-1
+BS.EQ.SP,BS,BS.EQ,Share premium,170,-1
+BS.EQ.RES,BS,BS.EQ,Other reserves,180,-1
+BS.EQ.RE,BS,BS.EQ,Retained earnings,190,-1
+BS.NCL,BS,,Non-current liabilities,200,-1
+BS.NCL.LOAN,BS,BS.NCL,Long-term borrowings,210,-1
+BS.NCL.LEASE,BS,BS.NCL,Lease liabilities,220,-1
+BS.NCL.DTL,BS,BS.NCL,Deferred tax liabilities,230,-1
+BS.NCL.EMP,BS,BS.NCL,Employee benefit obligations,240,-1
+BS.CL,BS,,Current liabilities,250,-1
+BS.CL.STB,BS,BS.CL,Short-term borrowings,260,-1
+BS.CL.TP,BS,BS.CL,Trade and other payables,270,-1
+BS.CL.CL,BS,BS.CL,Contract liabilities (advance from customers),280,-1
+BS.CL.ACCR,BS,BS.CL,Accrued expenses and provisions,290,-1
+BS.CL.TAXP,BS,BS.CL,"Duties and taxes payable (VAT, SD, VDS, TDS)",300,-1
+BS.CL.CTAX,BS,BS.CL,Current tax liabilities,310,-1
+BS.CL.WPPF,BS,BS.CL,Workers' profit participation fund payable,320,-1
+BS.CL.IC,BS,BS.CL,Inter-company payables,330,-1
+PL.REV,PL,,Revenue,340,-1
+PL.COS,PL,,Cost of sales,350,1
+PL.OI,PL,,Other income,360,-1
+PL.ADM,PL,,Administrative expenses,370,1
+PL.SELL,PL,,Selling and distribution expenses,380,1
+PL.FIN,PL,,Finance costs,390,1
+PL.OEXP,PL,,Other expenses,400,1
+PL.WPPF,PL,,Contribution to WPPF,410,1
+PL.TAX.CUR,PL,,Current tax,420,1
+PL.TAX.DEF,PL,,Deferred tax,430,1
+OCI.REVAL,OCI,,Revaluation surplus,440,-1

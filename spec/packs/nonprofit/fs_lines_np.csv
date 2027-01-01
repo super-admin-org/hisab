@@ -1,0 +1,20 @@
+code,statement,parent_code,name,name_bn,sort_order,sign
+NP.INC,PL,,Income,আয়,500,-1
+NP.INC.DON,PL,NP.INC,Donations and contributions,দান ও অনুদান,510,-1
+NP.INC.RESTR,PL,NP.INC,Restricted donations,শর্তযুক্ত দান,520,-1
+NP.INC.PROP,PL,NP.INC,Property income,সম্পত্তি থেকে আয়,530,-1
+NP.INC.FEE,PL,NP.INC,Fees from students,শিক্ষার্থী ফি,540,-1
+NP.INC.GRANT,PL,NP.INC,Grants,অনুদান (সরকারি/অন্যান্য),550,-1
+NP.INC.OTH,PL,NP.INC,Other income,অন্যান্য আয়,560,-1
+NP.EXP,PL,,Expenditure,ব্যয়,600,1
+NP.EXP.STAFF,PL,NP.EXP,Staff costs,বেতন ভাতা,610,1
+NP.EXP.UTIL,PL,NP.EXP,Utilities,ইউটিলিটি,620,1
+NP.EXP.MAINT,PL,NP.EXP,Repairs and upkeep,মেরামত ও রক্ষণাবেক্ষণ,630,1
+NP.EXP.PROG,PL,NP.EXP,Programme costs (religious or educational),কার্যক্রম ব্যয়,640,1
+NP.EXP.ADMIN,PL,NP.EXP,Administration,প্রশাসনিক ব্যয়,650,1
+NP.EXP.DEP,PL,NP.EXP,Depreciation,অবচয়,660,1
+NP.EXP.CHARITY,PL,NP.EXP,Zakat and charity distributed,যাকাত ও দান বিতরণ,670,1
+BS.EQ.FUND,BS,BS.EQ,Funds,তহবিল,195,-1
+BS.EQ.FUND.UNR,BS,BS.EQ.FUND,Unrestricted (general) fund,সাধারণ তহবিল,196,-1
+BS.EQ.FUND.RES,BS,BS.EQ.FUND,Restricted funds,শর্তযুক্ত তহবিল,197,-1
+BS.EQ.FUND.END,BS,BS.EQ.FUND,Endowment (waqf) fund,স্থায়ী (ওয়াকফ) তহবিল,198,-1

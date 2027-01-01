@@ -1,0 +1,13 @@
+code: country-bd
+kind: COUNTRY
+version: "1.0.0"
+name: { en: Bangladesh, bn: বাংলাদেশ }
+# Bangladesh ledgers of the spec chart (VAT, VDS, TDS, AIT). The core chart (pack C) comes with the sector pack.
+chart_packs: [BD]
+# Host parts. A country pack's labels, number words and locale profile are the defaults for every organisation
+# (company 0), loaded by the reference seeder.
+labels: labels.csv
+number_words:
+  bn: number_words_bn.csv
+  en: number_words_en.csv
+locale_profile: locale_profile.yaml
