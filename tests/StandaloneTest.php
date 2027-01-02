@@ -4,6 +4,8 @@ namespace SuperAdmin\Admin\Hisab\Tests;
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use OpenHisab\Data\VoucherDraft;
+use OpenHisab\Data\VoucherLine;
 use OpenHisab\Ledger;
 use OpenHisab\LedgerException;
 use SuperAdmin\Admin\Hisab\CurrentCompany;
@@ -202,6 +204,27 @@ class StandaloneTest extends TestCase
                 $this->assertSame($first->number, $e->context['voucher']->number);
             }
             $this->assertSame('0.30', $ledger->ledger($id, self::CASH, '2026-07-01', '2027-06-30')['closing']);
+            $this->assertSame([], array_filter($ledger->integrityChecks($id)));
+        });
+    }
+
+    public function test_every_database_keeps_drafts_dates_and_bangla_texts_alike(): void
+    {
+        $id = $this->company();
+        // Three bytes a letter: the text fills its column, counted in letters.
+        $narration = str_repeat('ক', 500);
+        $this->books($id, function (Ledger $ledger) use ($id, $narration) {
+            $draft = fn (string $text) => $ledger->createDraft(new VoucherDraft($id, 'JV', '2026-08-10', $text,
+                [new VoucherLine(self::CASH, '0.5', null), new VoucherLine(self::BANK, null, '0.5')]), 'maker');
+            // Both wait without a number, which is not the same number twice.
+            [$first, $second] = [$draft($narration), $draft('')];
+            foreach ([$first, $second] as $entry) {
+                $ledger->submit($entry, 'maker');
+                $ledger->approve($entry, 'checker');
+                $ledger->post($entry, 'checker');
+            }
+            $row = $this->t('journal_entry')->where('id', $first)->first();
+            $this->assertSame([$narration, '2026-08-10'], [$row->narration, $row->voucher_date]);
             $this->assertSame([], array_filter($ledger->integrityChecks($id)));
         });
     }

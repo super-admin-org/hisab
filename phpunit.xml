@@ -6,8 +6,9 @@
         </testsuite>
     </testsuites>
     <php>
-        <!-- For another database set these as real environment variables: DB_DRIVER is pgsql, mysql, mariadb or
-             sqlsrv. Use an empty database, because the tests drop every table in it. -->
+        <!-- For another database set these as real environment variables: DB_DRIVER is pgsql, mysql, mariadb,
+             sqlsrv or oracle (with yajra/laravel-oci8 installed and the service name in DB_DATABASE). DB_PREFIX sets a
+             table prefix. Use an empty database, because the tests drop every table in it. -->
         <env name="DB_DRIVER" value="sqlite"/>
         <env name="DB_DATABASE" value=":memory:"/>
         <env name="DB_HOST" value="127.0.0.1"/>

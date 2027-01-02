@@ -30,7 +30,8 @@
     },
     "suggest": {
         "mpdf/mpdf": "Adds a PDF button to reports, receipts and sheets, in English and Bangla (^8.2).",
-        "super-admin-org/super-admin": "Shows the accounting screens inside the admin panel (^2.0)."
+        "super-admin-org/super-admin": "Shows the accounting screens inside the admin panel (^2.0).",
+        "yajra/laravel-oci8": "Keeps the books in an Oracle database, in the version for your Laravel."
     },
     "conflict": {
         "super-admin-org/super-admin": "<2.0"

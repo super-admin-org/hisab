@@ -142,13 +142,12 @@ final class VoucherService
             }
 
             [$number, $seq] = $this->nextNumber($e);
-            $this->db->update(
-                "UPDATE acc.journal_entry SET status = 'POSTED', voucher_no = ?, voucher_seq = ?, fiscal_period_id = ?,
-                    posted_by = ?, posted_at_utc = ?, prev_hash = ?, approved_by = COALESCE(approved_by, ?),
-                    approved_at_utc = COALESCE(approved_at_utc, ?)
-                 WHERE id = ?",
-                [$number, $seq, $period->id, $actor, $this->db->nowUtc(), $head->last_hash,
-                    $e->requires_approval ? null : $actor, $e->requires_approval ? null : $this->db->nowUtc(), $entryId]);
+            $set = ['status' => 'POSTED', 'voucher_no' => $number, 'voucher_seq' => $seq, 'fiscal_period_id' => $period->id,
+                'posted_by' => $actor, 'posted_at_utc' => $this->db->nowUtc(), 'prev_hash' => $head->last_hash];
+            if (! $e->requires_approval) {
+                $set += ($e->approved_by === null ? ['approved_by' => $actor] : []) + ($e->approved_at_utc === null ? ['approved_at_utc' => $this->db->nowUtc()] : []);
+            }
+            $this->db->table('journal_entry')->where('id', $entryId)->update($set);
 
             $hash = $this->chain->seal((int) $e->company_id, $entryId, $head->last_hash);
             $companyId = (int) $e->company_id;

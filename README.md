@@ -25,7 +25,7 @@ Double-entry books for a Laravel application. It works on its own, and as a [sup
 ## Requirements
 
 - PHP 8.0 or later, Laravel 8.83 to 13
-- PostgreSQL, MySQL 8, MariaDB, SQL Server 2017 or later, or SQLite (see [below](#sqlite))
+- PostgreSQL, MySQL 8, MariaDB, SQL Server 2017 or later, Oracle 12.2 or later, or SQLite (see [Databases](#databases))
 - For the screens inside the panel: super-admin 2.0 or later
 
 On PostgreSQL the database user that migrates needs `CREATEROLE`. Without it, ask the database administrator to run `CREATE ROLE hisab_app NOLOGIN NOBYPASSRLS;` first.
@@ -51,6 +51,8 @@ $ php artisan hisab:company ACME "Acme Ltd" --start=2026-07-01
 | `--single-user` | One person may approve their own vouchers |
 
 If the books live in another database than the default one, set `HISAB_DB_CONNECTION` to its connection name before you migrate.
+
+The tables take the table prefix of the connection. On PostgreSQL they are in a schema of their own, `acc`, and have no prefix.
 
 ### PDF files
 
@@ -161,7 +163,50 @@ The screens and reports filter every query by company. The ledger methods that t
 
 On PostgreSQL you can add a second line of defence: migrate as one database user, and let the application log in as another who is a member of `hisab_app`. That user sees no company until one is named, so set `HISAB_COMPANY_ID` or use `resolveUsing()`.
 
-## SQLite
+## Databases
+
+The screens, reports and PHP API are the same on every database. The [database guide](https://super-admin.org/laravel/extension-hisab-databases/) has the setup of each one, backups and troubleshooting.
+
+| Database | `DB_CONNECTION` | PHP extension | Amounts | Notes |
+|---|---|---|---|---|
+| PostgreSQL | `pgsql` | `pdo_pgsql` | Exact | Can itself keep companies apart. Migrating needs `CREATEROLE` |
+| MySQL 8 | `mysql` | `pdo_mysql` | Exact | Use `utf8mb4` and InnoDB |
+| MariaDB | `mariadb`, before Laravel 11 `mysql` | `pdo_mysql` | Exact | Use `utf8mb4` and InnoDB |
+| SQL Server 2017 or later | `sqlsrv` | `pdo_sqlsrv` | Exact | |
+| Oracle 12.2 or later | `oracle` | `oci8` | 15 digits | Needs `yajra/laravel-oci8` |
+| SQLite | `sqlite` | `pdo_sqlite` | 15 digits | For development and small books |
+
+Guidelines:
+
+- Choose the database before you migrate. Changing the connection later opens new, empty books and moves nothing.
+- Read the tables if you like, but never write to them. Change the books through the screens or the PHP API.
+- Never run `migrate:fresh`, `migrate:refresh` or `migrate:rollback` on real books: they can delete them.
+- Back up before every update. On PostgreSQL include the schemas `acc` and `app`. After a restore run `php artisan hisab:check`.
+
+### A database of its own
+
+If the application uses a database that is not in the list, such as MongoDB, or the books need their own backups, add a second connection to `config/database.php` and name it in `.env` before you migrate:
+
+```
+HISAB_DB_CONNECTION=books
+```
+
+`php artisan migrate` then finds that connection by itself. Two databases do not share a transaction: save your own record first, and post afterwards with `postEvent()` and an idempotency key.
+
+### Oracle
+
+Laravel has no driver for Oracle. Install the PHP extension `oci8` and [yajra/laravel-oci8](https://github.com/yajra/laravel-oci8), in the version for your Laravel, before you migrate:
+
+```
+$ composer require yajra/laravel-oci8
+```
+
+- The user of the connection needs the rights to create tables, sequences and triggers, and a quota on its tablespace.
+- Keep the date formats that the package sets for the session.
+- Dates without a time are stored as text, `2026-07-01`, because an Oracle `DATE` always has a time.
+- Amounts are exact to 15 digits, as on SQLite.
+
+### SQLite
 
 SQLite has no decimal type: amounts are exact to 15 digits, which is 9,999,999,999,999.99. It also lets one process work in the books at a time, and the others wait.
 

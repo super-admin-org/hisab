@@ -32,7 +32,8 @@ abstract class TestCase extends Base
 
     protected function getPackageProviders($app)
     {
-        return [HisabServiceProvider::class];
+        // Testbench does not discover the driver for Oracle by itself.
+        return env('DB_DRIVER') === 'oracle' ? ['Yajra\Oci8\Oci8ServiceProvider', HisabServiceProvider::class] : [HisabServiceProvider::class];
     }
 
     protected function defineEnvironment($app)
@@ -45,7 +46,7 @@ abstract class TestCase extends Base
             'username' => env('DB_USERNAME'), 'password' => env('DB_PASSWORD'), 'prefix' => env('DB_PREFIX', ''),
             'charset' => in_array($driver, ['mysql', 'mariadb'], true) ? 'utf8mb4' : 'utf8', 'search_path' => 'public',
             'foreign_key_constraints' => true, 'trust_server_certificate' => true,
-        ]);
+        ] + ($driver === 'oracle' ? ['service_name' => env('DB_DATABASE'), 'server_version' => env('DB_SERVER_VERSION', '11g')] : []));
         $app['config']->set('hisab.super_admin', false);
         $app['config']->set('hisab.web.enabled', true);
     }

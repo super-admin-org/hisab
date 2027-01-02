@@ -25,9 +25,23 @@ return new class extends Migration
         if ($books->isPostgres() && $books->connection->selectOne("SELECT to_regclass('acc.report_layout') AS found")->found !== null) {
             return;
         }
-        $schema = $books->connection->getSchemaBuilder();
-        $create = function (string $table, Closure $columns) use ($schema, $books) {
-            $schema->create($books->name($table), function (Blueprint $t) use ($columns, $books) {
+        $books->schema(fn () => $this->tables($books));
+        if ($books->isPostgres()) {
+            foreach (self::TABLES as $table) {
+                $books->connection->unprepared("ALTER TABLE acc.{$table} ENABLE ROW LEVEL SECURITY;
+                    CREATE POLICY company_isolation ON acc.{$table} USING (company_id = app.current_company())
+                      WITH CHECK (company_id = app.current_company());
+                    GRANT SELECT, INSERT, UPDATE, DELETE ON acc.{$table} TO hisab_app;");
+            }
+            $books->connection->unprepared("COMMENT ON TABLE acc.report_layout IS '".self::MARK."'");
+            $books->connection->unprepared('GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA acc TO hisab_app;');
+        }
+    }
+
+    private function tables(Books $books): void
+    {
+        $create = function (string $table, Closure $columns) use ($books) {
+            $books->create($table, function (Blueprint $t) use ($columns, $books) {
                 $t->foreignId('company_id')->constrained($books->name('company'));
                 $columns($t);
             });
@@ -60,17 +74,6 @@ return new class extends Migration
             $t->longText('blocks');
             $t->integer('sort')->default(100);
         });
-
-        if ($books->isPostgres()) {
-            foreach (self::TABLES as $table) {
-                $books->connection->unprepared("ALTER TABLE acc.{$table} ENABLE ROW LEVEL SECURITY;
-                    CREATE POLICY company_isolation ON acc.{$table} USING (company_id = app.current_company())
-                      WITH CHECK (company_id = app.current_company());
-                    GRANT SELECT, INSERT, UPDATE, DELETE ON acc.{$table} TO hisab_app;");
-            }
-            $books->connection->unprepared("COMMENT ON TABLE acc.report_layout IS '".self::MARK."'");
-            $books->connection->unprepared('GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA acc TO hisab_app;');
-        }
     }
 
     public function down(): void
@@ -80,8 +83,10 @@ return new class extends Migration
         if ($books->isPostgres() && $books->connection->selectOne("SELECT obj_description(to_regclass('acc.report_layout'), 'pg_class') AS mark")->mark !== self::MARK) {
             return;
         }
-        foreach (array_reverse(self::TABLES) as $table) {
-            $books->connection->getSchemaBuilder()->dropIfExists($books->name($table));
-        }
+        $books->schema(function () use ($books) {
+            foreach (array_reverse(self::TABLES) as $table) {
+                $books->connection->getSchemaBuilder()->dropIfExists($books->name($table));
+            }
+        });
     }
 };

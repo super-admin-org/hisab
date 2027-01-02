@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Oracle 12.2 or later, with the package `yajra/laravel-oci8`.
+
+### Fixed
+
+- PostgreSQL: `php artisan migrate` failed with `relation "acc.…_company" does not exist` when the connection had a table prefix. Tables in schema `acc` have no prefix.
+
 ## 1.2.0
 
 ### Added

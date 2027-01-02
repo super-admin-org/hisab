@@ -4,6 +4,7 @@ use Illuminate\Database\Connection;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
+use OpenHisab\Support\Db as Books;
 
 /**
  * The accounting tables. PostgreSQL gets them in schema acc from the SQL files of the specification, with row-level
@@ -26,7 +27,7 @@ return new class extends Migration
     {
         $db = DB::connection($this->getConnection());
         if ($db->getDriverName() !== 'pgsql') {
-            $this->tables($db);
+            Books::on($db)->schema(fn () => $this->tables($db));
 
             return;
         }
@@ -64,7 +65,7 @@ return new class extends Migration
     private function tables(Connection $db): void
     {
         $driver = $db->getDriverName();
-        $create = fn (string $table, Closure $columns) => $db->getSchemaBuilder()->create('hisab_'.$table, $columns);
+        $create = fn (string $table, Closure $columns) => Books::on($db)->create($table, $columns);
         $company = fn (Blueprint $t) => $t->foreignId('company_id')->constrained('hisab_company');
 
         // Reference data -------------------------------------------------------------------------------------------
@@ -282,7 +283,8 @@ return new class extends Migration
             $t->bigInteger('voucher_seq')->nullable();
             $t->date('voucher_date');
             $t->string('reference', 60)->nullable();
-            $t->string('narration', 500);
+            // The PHP API accepts an empty text, and to Oracle that is NULL.
+            $t->string('narration', 500)->nullable($driver === 'oracle');
             $t->string('currency_code', 3);
             $t->decimal('fx_rate', 19, 8)->default(1);
             $t->string('status', 10);
@@ -302,7 +304,7 @@ return new class extends Migration
             $t->dateTime('posted_at_utc', 3)->nullable();
             $t->string('prev_hash', 64)->nullable();
             $t->string('row_hash', 64)->nullable();
-            if ($driver !== 'sqlsrv') {
+            if (! in_array($driver, ['sqlsrv', 'oracle'], true)) {
                 $t->unique(['company_id', 'voucher_type_id', 'voucher_no'], 'hisab_journal_entry_number');
             }
             $t->index(['company_id', 'voucher_date']);
@@ -403,6 +405,11 @@ return new class extends Migration
             // SQL Server counts two missing numbers as equal, so the index leaves drafts out.
             $db->statement("CREATE UNIQUE INDEX hisab_journal_entry_number ON {$prefix}hisab_journal_entry
                 (company_id, voucher_type_id, voucher_no) WHERE voucher_no IS NOT NULL");
+        }
+        if ($driver === 'oracle') {
+            // So does Oracle when another column of the index has a value. Rows with nothing but NULL are not in it.
+            $db->statement("CREATE UNIQUE INDEX {$prefix}hisab_journal_entry_number ON {$prefix}hisab_journal_entry
+                (CASE WHEN voucher_no IS NOT NULL THEN company_id END, CASE WHEN voucher_no IS NOT NULL THEN voucher_type_id END, voucher_no)");
         }
     }
 };
